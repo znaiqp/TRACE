@@ -37,7 +37,7 @@ spaceGrid.innerHTML=spaces.map(space=>{
     hasImage(space)?`<button type="button" class="line-action" data-open="${key}" data-still><span>갤러리 보기</span><i aria-hidden="true">+</i></button>`:'',
     hasVideo(space)?`<button type="button" class="line-action" data-open="${key}"><span>영상 보기</span><i aria-hidden="true">↗</i></button>`:''
   ].join('');
-  return `<article class="space-card" data-floor="${floor}">
+  return `<article class="space-card" data-floor="${floor}" data-space="${key}">
     <div class="space-media">
       ${media}
       <button type="button" class="media-hit" data-open="${key}" ${hasImage(space)?'data-still':''} data-pointer-label="${hasImage(space)?'VIEW GALLERY':'PLAY REEL'}" aria-label="${title} ${hasImage(space)?'이미지 보기':'영상 보기'}" aria-describedby="archive-copy-${key}"></button>
@@ -81,7 +81,7 @@ const revealObserver=new IntersectionObserver(entries=>{
     entry.target.classList.add('visible');
     revealObserver.unobserve(entry.target);
   }
-},{threshold:.12});
+},{threshold:.18,rootMargin:'0px 0px -7% 0px'});
 $$('.reveal').forEach(element=>revealObserver.observe(element));
 
 const menuButton=$('.menu-toggle'),mobileMenu=$('#mobile-menu');
@@ -211,6 +211,15 @@ function bindHoverAdvance(button,advance){
 }
 
 const filters=$$('[data-filter]'),archiveCards=$$('.space-card');
+archiveCards.forEach((card,index)=>card.style.setProperty('--archive-delay',`${index*85}ms`));
+const archiveCardObserver=new IntersectionObserver(entries=>{
+  entries.filter(entry=>entry.isIntersecting).forEach(entry=>{
+    entry.target.classList.add('archive-visible');
+    archiveCardObserver.unobserve(entry.target);
+  });
+},{threshold:.14,rootMargin:'0px 0px -12% 0px'});
+archiveCards.forEach(card=>archiveCardObserver.observe(card));
+
 filters.forEach(button=>button.addEventListener('click',()=>{
   const floor=button.dataset.filter;
   filters.forEach(filter=>filter.setAttribute('aria-pressed',String(filter===button)));
@@ -363,14 +372,15 @@ function hideMediaPointer(){
   floatingPointer?.classList.remove('active');
   floatingPointer=null;
   floatingTarget=null;
+  document.documentElement.classList.remove('pointer-ready');
   cancelAnimationFrame(pointerFrame);
   pointerFrame=0;
 }
 function followPointer(){
   pointerFrame=0;
   if(!floatingPointer)return;
-  pointerX+=(targetX-pointerX)*.26;
-  pointerY+=(targetY-pointerY)*.26;
+  pointerX+=(targetX-pointerX)*.18;
+  pointerY+=(targetY-pointerY)*.18;
   floatingPointer.style.transform=`translate3d(${pointerX}px,${pointerY}px,0)`;
   if(Math.abs(targetX-pointerX)+Math.abs(targetY-pointerY)>.25)pointerFrame=requestAnimationFrame(followPointer);
 }
@@ -385,6 +395,7 @@ function updatePointerTarget(element){
     pointerX=targetX;
     pointerY=targetY;
     pointer.classList.add('active');
+    document.documentElement.classList.add('pointer-ready');
   }
   floatingTarget=target;
   if($('span',pointer).textContent!==label)$('span',pointer).textContent=label;
@@ -423,6 +434,8 @@ function createTextMorph(element,initial,words){
     animations.forEach(animation=>animation.cancel());
     animations=[];
     current=value;
+    stage.style.filter='none';
+    element.setAttribute('aria-label',value||element.getAttribute('aria-label')||'');
     layers[0].textContent=value;
     layers[0].style.opacity='1';
     layers[1].style.opacity='0';
@@ -432,9 +445,10 @@ function createTextMorph(element,initial,words){
     const previous=current;
     finish(value);
     if(motionPaused)return;
+    stage.style.filter='url(#text-morph-threshold)';
     layers[0].textContent=previous;
     layers[1].textContent=value;
-    const timing={duration:1000,easing:'ease-in-out',fill:'forwards'};
+    const timing={duration:1250,easing:'ease-in-out',fill:'forwards'};
     animations=[
       layers[0].animate([
         {opacity:1,filter:'blur(0px)',transform:'translate(-50%, -50%) scale(1)'},
@@ -445,6 +459,7 @@ function createTextMorph(element,initial,words){
         {opacity:1,filter:'blur(0px)',transform:'translate(-50%, -50%) scale(1)'}
       ],timing)
     ];
+    animations[1].onfinish=()=>finish(value);
   }
   finish();
   return {show,finish};
@@ -462,30 +477,65 @@ const archiveObserver=new IntersectionObserver(entries=>{
 archiveObserver.observe(archiveHeading);
 
 const metricMorphs=$$('.odometer').map(element=>{
-  const target=Number(element.dataset.number);
-  const prefix=element.dataset.prefix||'';
-  const places=element.dataset.number.split('.')[1]?.length||0;
-  const values=[0,target/2,target].map(value=>prefix+value.toFixed(places));
   const final=element.textContent;
+  const zero=(element.dataset.prefix||'')+'0';
   element.setAttribute('aria-label',final);
-  return {element,values,final,morph:createTextMorph(element,final,values),timers:[]};
+  return {element,final,zero,morph:createTextMorph(element,motionPaused?final:'',[final,zero]),timers:[]};
 });
 const numberObserver=new IntersectionObserver(entries=>{
   for(const entry of entries){
-    if(!entry.isIntersecting)continue;
-    numberObserver.unobserve(entry.target);
-    if(motionPaused)continue;
     const counter=metricMorphs.find(item=>item.element===entry.target);
-    counter.morph.finish(counter.values[0]);
-    counter.timers=counter.values.slice(1).map((value,index)=>
-      setTimeout(()=>counter.morph.show(value),1000+index*2000));
+    if(entry.isIntersecting){
+      if(motionPaused){counter.morph.finish(counter.final);continue;}
+      counter.morph.finish(counter.zero);
+      counter.timers.forEach(clearTimeout);
+      counter.timers=[setTimeout(()=>counter.morph.show(counter.final),100)];
+    }else if(entry.boundingClientRect.top>innerHeight){
+      counter.timers.forEach(clearTimeout);
+      counter.morph.finish(motionPaused?counter.final:'');
+    }
   }
-},{threshold:.68});
+},{threshold:.52,rootMargin:'0px 0px -8% 0px'});
 metricMorphs.forEach(counter=>numberObserver.observe(counter.element));
 
 const hero=$('.hero'),heroStage=$('.hero-stage'),historyItems=$$('.timeline-item');
+const historySection=$('#history'),historyStage=$('.history-stage');
+const historyPhotos=$$('.history-photo');
+const historySteps=$$('[data-history-step]');
 const historyValues=historyItems.map(item=>item.dataset.year);
-const historyMorph=createTextMorph($('#active-year'),historyValues[0],historyValues);
+const historyMorph=createTextMorph($('#active-year'),motionPaused?historyValues[0]:'',historyValues);
+const historyCredits=[
+  '사진 · <a href="https://www.ehistory.go.kr/view/photo?mediadtl=&mediaid=19586&mediasrcgbn=PT" target="_blank" rel="noopener">e영상역사관 / 공공누리 제4유형 ↗</a>',
+  '자료사진 · <a href="https://www.ehistory.go.kr/view/photo?mediadtl=&mediaid=19586&mediasrcgbn=PT" target="_blank" rel="noopener">e영상역사관 / 공공누리 제4유형 ↗</a>',
+  '자료사진 · <a href="https://www.ehistory.go.kr/view/photo?mediadtl=&mediaid=19586&mediasrcgbn=PT" target="_blank" rel="noopener">e영상역사관 / 공공누리 제4유형 ↗</a>',
+  '자료사진 · <a href="https://gnews.gg.go.kr/news/news_detail.do?newsType=N&number=200910211152477066C059&s_code=C059" target="_blank" rel="noopener">K-water 제공 / 경기도뉴스포털 ↗</a>',
+  '사진 · <a href="https://commons.wikimedia.org/wiki/File:Sihwa_Lake_Tidal_Power_Station_01.png" target="_blank" rel="noopener">핑크로즈 / Wikimedia Commons ↗</a> · <a href="https://creativecommons.org/licenses/by/2.0/kr/" target="_blank" rel="noopener">CC BY 2.0 KR</a>'
+];
+function selectHistory(active){
+  if(active===activeHistoryIndex)return;
+  activeHistoryIndex=active;
+  historyItems.forEach((item,i)=>{
+    item.classList.toggle('active',i===active);
+    item.inert=i!==active;
+  });
+  historyPhotos.forEach((photo,i)=>{
+    photo.classList.toggle('active',i===active);
+    photo.inert=i!==active;
+  });
+  historySteps.forEach((step,i)=>{
+    if(i===active)step.setAttribute('aria-current','step');
+    else step.removeAttribute('aria-current');
+  });
+  historyMorph.show(historyValues[active]);
+  $('#history-photo-credit').innerHTML=historyCredits[active];
+  $('#history-progress').style.width=`${(active+1)/historyItems.length*100}%`;
+}
+historySteps.forEach((step,index)=>step.addEventListener('click',()=>{
+  const header=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--head'))||54;
+  const start=scrollY+historySection.getBoundingClientRect().top-header;
+  const travel=historySection.offsetHeight-historyStage.offsetHeight;
+  scrollTo({top:start+travel*(index+.35)/historyItems.length,behavior:motionPaused?'instant':'smooth'});
+}));
 let scrollPending=false,activeHistoryIndex=-1;
 function scrollUpdate(){
   scrollPending=false;
@@ -500,19 +550,15 @@ function scrollUpdate(){
   const progress=motionPaused?0:Math.max(0,Math.min(1,-heroPosition/(heroStage.offsetHeight*.76)));
   hero.style.setProperty('--hero-scroll',progress);
   scrollExperience();
-  let active=0;
-  historyItems.forEach((item,i)=>{
-    if(item.getBoundingClientRect().top<innerHeight*.58)active=i;
-  });
-  if(active!==activeHistoryIndex){
-    activeHistoryIndex=active;
-    historyItems.forEach((item,i)=>{
-      const current=i===active;
-      item.classList.toggle('active',current);
-
-    });
-    historyMorph.show(historyValues[active]);
-    $('#history-progress').style.width=`${(active+1)/historyItems.length*100}%`;
+  const historyBounds=historySection.getBoundingClientRect();
+  const travel=Math.max(1,historySection.offsetHeight-historyStage.offsetHeight);
+  const historyHeader=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--head'))||54;
+  const historyProgress=Math.max(0,Math.min(.9999,(historyHeader-historyBounds.top)/travel));
+  if(historyBounds.top<innerHeight*.72&&historyBounds.bottom>54){
+    selectHistory(Math.min(historyItems.length-1,Math.floor(historyProgress*historyItems.length)));
+  }else if(historyBounds.top>=innerHeight){
+    activeHistoryIndex=-1;
+    historyMorph.finish(motionPaused?historyValues[0]:'');
   }
 }
 window.addEventListener('scroll',()=>{

@@ -33,7 +33,7 @@ for(const floor of ['2f','1f']){
   const pins=$(`#zoning-pins-${floor}`);
   const list=$(`#location-rooms-${floor}`);
   pins.innerHTML=rooms.map(room=>`
-    <button class="location-pin" type="button" data-room="${room.id}" aria-label="${floor.toUpperCase()} ${room.n} ${room.title} 이미지 보기" aria-haspopup="dialog">
+    <button class="location-pin ${room.n===1?'start-pin':''}" type="button" data-room="${room.id}" aria-label="${floor.toUpperCase()} ${room.n} ${room.title} 이미지 보기" aria-haspopup="dialog">
       <span>${room.n}</span>
     </button>`).join('');
   list.innerHTML=rooms.map(room=>`
@@ -41,12 +41,26 @@ for(const floor of ['2f','1f']){
       <span>${numberLabel(room.n)}</span><strong>${room.title}</strong>
     </button>`).join('');
   $$('.location-pin',pins).forEach((pin,i)=>setRoomPoint(pin,rooms[i]));
+  const routes=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  routes.setAttribute('viewBox',`0 0 ${planWidth} ${planHeight}`);
+  routes.setAttribute('aria-hidden','true');
+  routes.classList.add('map-routes');
+  routes.innerHTML=rooms.slice(0,-1).map((room,index)=>{
+    const [x,y]=room.zone,[nx,ny]=rooms[index+1].zone;
+    const path=`M ${x} ${y} Q ${(x+nx)/2} ${(y+ny)/2-12} ${nx} ${ny}`;
+    const maskId=`route-mask-${room.id}`;
+    return `<defs><mask id="${maskId}" maskUnits="userSpaceOnUse" x="0" y="0" width="${planWidth}" height="${planHeight}"><path d="${path}" pathLength="1" class="route-mask"/></mask></defs><g data-route="${room.id}" mask="url(#${maskId})"><path d="${path}" class="route-line"/></g>`;
+  }).join('');
+  pins.before(routes);
+
 }
 
 function hideRoomPreview(){
   if(visiblePreview)visiblePreview.hidden=true;
   visiblePreview=null;
   $('.location-pin.previewed',mapRoot)?.classList.remove('previewed');
+  $$('.map-routes .active',mapRoot).forEach(route=>route.classList.remove('active'));
+  $$('.route-mask.active',mapRoot).forEach(mask=>mask.classList.remove('active'));
 }
 
 function showRoomPreview(room){
@@ -68,6 +82,8 @@ function showRoomPreview(room){
   setRoomPoint(preview,room);
   preview.hidden=false;
   marker.classList.add('previewed');
+  $(`[data-route="${room.id}"]`,mapRoot)?.classList.add('active');
+  $(`#route-mask-${room.id} .route-mask`,mapRoot)?.classList.add('active');
   visiblePreview=preview;
 }
 
@@ -123,7 +139,7 @@ for(const card of $$('.space-card')){
   button.textContent='위치 보기 ↗';
   button.setAttribute('aria-label',$('h3',card).textContent+' 위치 보기');
   button.addEventListener('click',()=>locateGallerySpace(key));
-  $('.space-meta',card).appendChild(button);
+  $('.space-actions',card).appendChild(button);
 }
 $('#dialog-location').addEventListener('click',()=>{
   const key=spaces[dialogIndex].key;

@@ -28,14 +28,14 @@
           <a href="#spaces" lang="en">ARCHIVE</a>
         </div>
       </div>
-      <a class="cv-slosh" href="https://znaiqp.github.io/jina-portfolio/" lang="en" aria-label="CV"><span class="cv-label">CV</span></a>
+      <a class="nav-cv" href="https://znaiqp.github.io/jina-portfolio/" lang="en">CV</a>
     </nav>
     <a class="brand" href="#home" aria-label="TRACE 시작 화면"><img src="assets/trace-logo.svg" width="267" height="86" alt=""></a>
     <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
     <div class="page-progress" aria-hidden="true"><i></i></div>
   </header>
   <nav id="mobile-menu" class="mobile-menu" aria-label="모바일 메뉴" hidden>
-    <a href="#intro" lang="en">PROJECT</a><a class="cv-slosh" href="https://znaiqp.github.io/jina-portfolio/" lang="en" aria-label="CV"><span class="cv-label">CV</span></a><a href="#history">시화호</a><a href="#experience">전시</a>
+    <a href="#intro" lang="en">PROJECT</a><a class="nav-cv" href="https://znaiqp.github.io/jina-portfolio/" lang="en">CV</a><a href="#history">시화호</a><a href="#experience">전시</a>
     <a href="#space-location">층별 안내</a><a href="#spaces" lang="en">ARCHIVE</a>
   </nav>
 
@@ -99,22 +99,45 @@
       </div>
     </section>
 
-    <section class="history section-pad" id="history" aria-labelledby="history-title">
-      <div class="section-shell">
-        <div class="history-content">
+    <section class="history" id="history" aria-labelledby="history-title">
+      <div class="history-stage">
+        <div class="section-shell history-content">
           <h2 id="history-title" class="section-title reveal">시화호의 변화</h2>
           <div class="history-layout">
-            <div class="history-sticky" aria-hidden="true"><span id="active-year">1994</span><div class="history-track"><i id="history-progress"></i></div></div>
-            <div class="timeline">
-              <article class="timeline-item" data-year="1994"><p class="eyebrow">1994</p><h3>시화방조제 완공</h3><p>방조제가 바다와 호수를 가르면서 담수호를 조성하기 시작했습니다.</p></article>
-              <article class="timeline-item" data-year="1997"><p class="eyebrow">1997</p><h3>해수 유통 시작</h3><p>악화된 수질을 개선하기 위해 호수에 바닷물을 들였습니다.</p></article>
-              <article class="timeline-item" data-year="2000"><p class="eyebrow">2000</p><h3>해수호 전환 결정</h3><p>담수호 계획을 중단하고 시화호를 해수호로 유지하기로 했습니다.</p></article>
-              <article class="timeline-item" data-year="2004"><p class="eyebrow">2004</p><h3>조력발전소 착공</h3><p>시화호와 바다의 수위 차로 전기를 생산하는 시설을 짓기 시작했습니다.</p></article>
-              <article class="timeline-item" data-year="2011"><p class="eyebrow">2011</p><h3>조력발전소 가동</h3><p>시화호 조력발전소가 전기를 생산하기 시작했습니다.</p></article>
+            <div class="history-visual">
+              <span id="active-year" aria-label="1994">1994</span>
+              <div class="history-track" aria-hidden="true"><i id="history-progress"></i></div>
+              <div class="history-photos">
+                <figure class="history-photo active"><img src="assets/history/sihwa-1994-1.jpg" width="499" height="327" alt="1994년 시화지구 간척사업 공사 현장"><figcaption>시화지구 간척사업 현장 · 1994.02.15 촬영</figcaption></figure>
+                <figure class="history-photo" inert><img src="assets/history/sihwa-1994-3.jpg" width="500" height="320" alt="시화지구 간척사업 당시 현장을 담은 1994년 자료사진" loading="lazy"><figcaption>간척사업 당시 자료사진 · 1994.02.15 촬영</figcaption></figure>
+                <figure class="history-photo" inert><img src="assets/history/sihwa-1994-2.jpg" width="500" height="326" alt="1994년 시화지구 현장 자료사진" loading="lazy"><figcaption>시화지구 현장 자료사진 · 1994.02.15 촬영</figcaption></figure>
+                <figure class="history-photo" inert><img src="assets/history/construction-2009.jpg" width="400" height="267" alt="2009년 공사가 진행 중인 시화호 조력발전소 항공사진" loading="lazy"><figcaption>조력발전소 건설 자료사진 · 2009년 6월 촬영</figcaption></figure>
+                <figure class="history-photo" inert><img src="assets/history/plant-2011.png" width="740" height="492" alt="가동을 시작한 시화호 조력발전소의 2011년 모습" loading="lazy"><figcaption>시화호 조력발전소 · 2011.10.26 촬영</figcaption></figure>
+              </div>
+              <p class="history-photo-credit source-link" id="history-photo-credit"></p>
+            </div>
+            <div class="timeline" aria-live="polite">
+              <article class="timeline-item active" data-year="1994"><p class="eyebrow">1994</p><h3>시화방조제 완공</h3><p>방조제가 바다와 호수를 가르면서 담수호를 조성하기 시작했습니다.</p></article>
+              <article class="timeline-item" data-year="1997" inert><p class="eyebrow">1997</p><h3>해수 유통 시작</h3><p>악화된 수질을 개선하기 위해 호수에 바닷물을 들였습니다.</p></article>
+              <article class="timeline-item" data-year="2000" inert><p class="eyebrow">2000</p><h3>해수호 전환 결정</h3><p>담수호 계획을 중단하고 시화호를 해수호로 유지하기로 했습니다.</p></article>
+              <article class="timeline-item" data-year="2004" inert><p class="eyebrow">2004</p><h3>조력발전소 착공</h3><p>시화호와 바다의 수위 차로 전기를 생산하는 시설을 짓기 시작했습니다.</p></article>
+              <article class="timeline-item" data-year="2011" inert><p class="eyebrow">2011</p><h3>조력발전소 가동</h3><p>시화호 조력발전소가 전기를 생산하기 시작했습니다.</p></article>
+              <div class="history-steps" aria-label="연혁 선택">
+                <button type="button" data-history-step="0" aria-current="step">1994</button><button type="button" data-history-step="1">1997</button><button type="button" data-history-step="2">2000</button><button type="button" data-history-step="3">2004</button><button type="button" data-history-step="4">2011</button>
+              </div>
             </div>
           </div>
-          <a class="source-link" href="https://www.jkscoe.or.kr/upload/pdf/jkscoe-25-4-219.pdf" target="_blank" rel="noopener">자료 · 「조력발전소 가동에 따른 시화 해역의 해수특성 변화」(2013) ↗</a>
+          <a class="source-link history-source" href="https://www.kwater.or.kr/website/sihwanet/sub02_06.do" target="_blank" rel="noopener">자료 · K-water 시화호 조력발전소 ↗</a>
         </div>
+      </div>
+    </section>
+
+    <section class="current-project section-pad metrics-section" id="trace-2026" aria-labelledby="current-title">
+      <div class="section-shell">
+        <div class="metric-value current-year"><strong class="odometer" data-number="2026">2026</strong></div>
+        <h2 class="section-title reveal" id="current-title">시화호에서, TRACE</h2>
+        <p class="lead-copy reveal">시화호의 조력발전과 물의 움직임을 전시로 경험하는 조력뮤지엄을 제안합니다.</p>
+        <figure class="current-image reveal"><img src="assets/facade.webp" alt="TRACE 2026 졸업설계 조력뮤지엄 건물 렌더링" width="2048" height="1474" loading="lazy"><figcaption class="source-link">TRACE · 2026 졸업설계 렌더링</figcaption></figure>
       </div>
     </section>
 
@@ -167,7 +190,6 @@
       <div class="section-shell">
         <div class="location-heading">
           <h2 class="section-title reveal" id="location-heading">층별 안내</h2>
-          <p class="lead-copy">번호에 마우스를 올리면 공간이 미리 보이고, 누르면 이미지가 확대됩니다.</p>
         </div>
         <section class="location-floor" id="map-floor-2f" aria-labelledby="map-heading-2f">
           <div class="location-floor-copy">

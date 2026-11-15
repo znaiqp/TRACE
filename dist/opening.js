@@ -21,7 +21,7 @@ const context = canvas.getContext('2d', { alpha: false });
 
 if (context) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const lifetime = 8.7;
+  const lifetime = 18;
   const interval = lifetime / 6;
   const waves = [];
   let width = 0, height = 0, density = 1;
