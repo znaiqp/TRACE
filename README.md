@@ -2,7 +2,7 @@
 
 시화 조력뮤지엄 졸업설계 웹사이트입니다. HTML, CSS, JavaScript와 이미지·영상·글꼴을 `dist/`에서 관리합니다.
 
-현재 Sites 배포 버전은 16이며, 소스 커밋은 `ea7bb755ef356eba0bd606a910b047827cd743e3`입니다. [TRACE 사이트](https://trace-sihwa-white.perkytern2049.chatgpt.site)
+현재 Sites 배포 버전은 17이며, 소스 커밋은 `e597ad53f407283aa859eba688537548fa808b44`입니다. [TRACE 사이트](https://trace-sihwa-white.perkytern2049.chatgpt.site)
 
 ## 실행
 

@@ -131,3 +131,36 @@
 .motion-paused .route-line, .motion-paused .location-pin.start-pin>span { animation: none; }
 .motion-paused .route-mask.active { transition: none; }
 @media (prefers-reduced-motion: reduce) { .route-line, .location-pin.start-pin>span { animation: none; } .route-mask.active { transition: none; } }
+
+.floor-tabs { display: flex; gap: 28px; margin-bottom: 12px; }
+.floor-tabs button { padding: 9px 3px; min-width: 42px; border-bottom: 1px solid transparent; color: #839b95; font-size: 13px; }
+.floor-tabs button[aria-selected=true] { border-color: var(--accent); color: var(--accent); }
+.floor-stack { display: grid; padding-bottom: 28px; transition: padding-bottom .85s var(--ease); }
+.floor-stack .location-floor { grid-area: 1 / 1; visibility: hidden; pointer-events: none; opacity: 0; transition: opacity .8s ease, visibility .8s; }
+.floor-stack .location-floor+.location-floor { margin-top: 0; }
+.floor-stack .location-floor.is-active { visibility: visible; pointer-events: auto; opacity: 1; }
+.floor-stack .location-floor-copy { transition: opacity .6s; }
+.floor-stack .zoning-stage { transform-origin: 50% 50%; transition: transform 1.1s var(--ease), opacity 1.1s ease; }
+.zoning-art { aspect-ratio: 502 / 276; }
+.upper-floor-active .floor-stack { padding-bottom: 125px; }
+.upper-floor-active #map-floor-1f { opacity: 1; }
+.upper-floor-active #map-floor-1f .zoning-stage { visibility: visible; opacity: .2; transform: translateY(112px) scale(.91); pointer-events: none; }
+.upper-floor-active #map-floor-1f :is(.map-pins, .map-routes, .stair-link-arrow, .map-preview, .location-floor-copy) { visibility: hidden; }
+.upper-floor-active #map-floor-2f .zoning-stage { transform: translateY(-24px); }
+.stair-link-arrow { left: 26.1725%; top: 35.2883%; }
+.map-preview.plan-preview .map-preview-media { aspect-ratio: var(--plan-ratio, 383 / 275); background: #fff; }
+.map-preview.arrival-preview { --preview-width: clamp(220px, 28vw, 340px); }
+.stairs-guidance:empty { display: none; }
+.plan-tooltip { position: fixed; z-index: 35; width: min(340px, calc(100vw - 28px)); color: var(--text); background: #0d1414; pointer-events: none; box-shadow: 0 10px 34px #0008; animation: map-preview-in .24s ease both; }
+.media-dialog .plan-tooltip { z-index: 6; }
+.plan-tooltip-image { position: relative; background: #fff; aspect-ratio: var(--plan-ratio, 383 / 275); }
+.plan-tooltip-image img { width: 100%; height: 100%; object-fit: contain; }
+.plan-tooltip .map-preview-pin { width: 20px; height: 20px; font-size: 10px; }
+.plan-tooltip figcaption { justify-content: start; padding: 8px 12px; color: #c7dfd5; font-size: 11px; }
+@media (max-width: 780px) {
+  .floor-stack { padding-bottom: 20px; }
+  .upper-floor-active .floor-stack { padding-bottom: 80px; }
+  .upper-floor-active #map-floor-1f .zoning-stage { transform: translateY(80px) scale(.91); }
+  .upper-floor-active #map-floor-2f .zoning-stage { transform: translateY(-6px); }
+}
+.motion-paused .floor-stack, .motion-paused .floor-stack :is(.location-floor,.zoning-stage) { transition: none; }

@@ -94,31 +94,27 @@ menuButton.addEventListener('click',()=>setMenu(mobileMenu.hidden));
 mobileMenu.addEventListener('click',event=>{if(event.target.closest('a'))setMenu(false);});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')setMenu(false);});
 
-const projectNav=$('.project-nav'),projectTrigger=$('.project-trigger'),projectLinks=$('#project-links');
-function setProjectMenu(open){
-  projectTrigger.setAttribute('aria-expanded',String(open));
-  projectLinks.hidden=!open;
-}
-projectNav.addEventListener('pointerenter',event=>{
-  if(event.pointerType==='mouse')setProjectMenu(true);
-});
-projectNav.addEventListener('pointerleave',()=>{
-  if(!projectNav.contains(document.activeElement))setProjectMenu(false);
-});
-projectTrigger.addEventListener('click',event=>setProjectMenu(event.detail===0?projectLinks.hidden:true));
-projectNav.addEventListener('focusout',event=>{
-  if(!projectNav.contains(event.relatedTarget))setProjectMenu(false);
-});
-projectLinks.addEventListener('click',()=>setProjectMenu(false));
-document.addEventListener('click',event=>{
-  if(!projectNav.contains(event.target))setProjectMenu(false);
-});
-document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!projectLinks.hidden){
-    setProjectMenu(false);
-    projectTrigger.focus();
+const navDropdowns=[
+  {root:$('.project-nav'),trigger:$('.project-trigger'),links:$('#project-links')},
+  {root:$('.gallery-nav'),trigger:$('.gallery-trigger'),links:$('#gallery-links')}
+];
+for(const menu of navDropdowns){
+  function setDropdown(open){
+    if(open)navDropdowns.filter(item=>item!==menu).forEach(item=>{item.trigger.setAttribute('aria-expanded','false');item.links.hidden=true;});
+    menu.trigger.setAttribute('aria-expanded',String(open));
+    menu.links.hidden=!open;
   }
-});
+  menu.root.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')setDropdown(true);});
+  menu.root.addEventListener('pointerleave',()=>{if(!menu.root.contains(document.activeElement))setDropdown(false);});
+  menu.trigger.addEventListener('click',event=>setDropdown(event.detail===0?menu.links.hidden:true));
+  menu.root.addEventListener('focusout',event=>{if(!menu.root.contains(event.relatedTarget))setDropdown(false);});
+  menu.links.addEventListener('click',()=>setDropdown(false));
+  document.addEventListener('click',event=>{if(!menu.root.contains(event.target))setDropdown(false);});
+  menu.root.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){setDropdown(false);menu.trigger.focus();}
+    if(event.key==='ArrowDown'){event.preventDefault();setDropdown(true);$('a',menu.links).focus();}
+  });
+}
 
 const experiences=['lobby','showcase','exhibition-b'].map(key=>spaces.find(space=>space.key===key));
 const experienceSection=$('#experience'),experienceStage=$('.experience-stage');
@@ -273,8 +269,9 @@ function renderDialog(direction=0){
     }
     if(dialogRoom){
       dialogImage.src=roomPlan(dialogRoom);
+      dialog.style.setProperty('--dialog-plan-ratio',dialogRoom.floor==='1f'?'383 / 275':'379 / 282');
       dialogImage.alt=dialogRoom.title+' 위치 배치도';
-      setRoomPoint(dialogPlanPin,dialogRoom);
+      setPlanPoint(dialogPlanPin,dialogRoom);
       dialogPlanPin.textContent=dialogRoom.n;
     }else{
       dialogImage.src=asset(space.key,'webp');
@@ -472,6 +469,7 @@ const archiveMorph=createTextMorph(archiveHeading,motionPaused?archiveText:'',[a
 const archiveObserver=new IntersectionObserver(entries=>{
   if(!entries.some(entry=>entry.isIntersecting))return;
   archiveMorph.show(archiveText);
+  archiveHeading.closest('.archive-more').classList.add('is-visible');
   archiveObserver.disconnect();
 },{threshold:.65});
 archiveObserver.observe(archiveHeading);
@@ -610,3 +608,15 @@ const heroEntrance=new IntersectionObserver(entries=>{
   $('.hero-title').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:800,delay:180,fill:'backwards',easing:'ease-out'});
 },{threshold:.65});
 heroEntrance.observe(heroStage);
+
+// Add future project videos here: {src:'assets/film.mp4',poster:'assets/film.webp',title:'...'}.
+const videoGalleryItems=[];
+videoGalleryItems.slice(0,3).forEach((item,index)=>{
+  const slot=$(`[data-video-slot="${index}"]`);
+  const video=document.createElement('video');
+  video.controls=true;video.playsInline=true;video.preload='metadata';
+  video.src=item.src;
+  if(item.poster)video.poster=item.poster;
+  video.setAttribute('aria-label',item.title||'프로젝트 영상');
+  slot.replaceChildren(video);
+});

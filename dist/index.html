@@ -25,7 +25,13 @@
           <a href="#history">시화호</a>
           <a href="#experience">전시</a>
           <a href="#space-location">층별 안내</a>
+        </div>
+      </div>
+      <div class="gallery-nav">
+        <button type="button" class="gallery-trigger" aria-expanded="false" aria-controls="gallery-links" lang="en">GALLERY <span aria-hidden="true">⌄</span></button>
+        <div class="gallery-links" id="gallery-links" hidden>
           <a href="#spaces" lang="en">ARCHIVE</a>
+          <a href="#video-gallery" lang="en">VIDEO</a>
         </div>
       </div>
       <a class="nav-cv" href="https://znaiqp.github.io/jina-portfolio/" lang="en">CV</a>
@@ -36,7 +42,7 @@
   </header>
   <nav id="mobile-menu" class="mobile-menu" aria-label="모바일 메뉴" hidden>
     <a href="#intro" lang="en">PROJECT</a><a class="nav-cv" href="https://znaiqp.github.io/jina-portfolio/" lang="en">CV</a><a href="#history">시화호</a><a href="#experience">전시</a>
-    <a href="#space-location">층별 안내</a><a href="#spaces" lang="en">ARCHIVE</a>
+    <a href="#space-location">층별 안내</a><details class="mobile-gallery"><summary lang="en">GALLERY</summary><a href="#spaces" lang="en">ARCHIVE</a><a href="#video-gallery" lang="en">VIDEO</a></details>
   </nav>
 
   <svg class="morph-filter" aria-hidden="true" width="0" height="0">
@@ -54,7 +60,6 @@
         <p class="opening-subtitle">시화 조력뮤지엄</p>
         <a class="opening-enter" href="#home"><span>프로젝트 보기</span><span aria-hidden="true">↓</span></a>
       </div>
-      <p class="opening-caption" lang="en">SIHWA LAKE · 2026</p>
     </section>
     <section class="hero" id="home" tabindex="-1" aria-labelledby="hero-title">
       <div class="hero-stage">
@@ -63,7 +68,6 @@
         </div>
         <button type="button" class="hero-gallery" data-open="facade" data-still data-pointer-label="VIEW GALLERY" aria-label="TRACE 이미지 갤러리 열기"></button>
         <div class="hero-title">
-          <p class="eyebrow" lang="en">SIHWA LAKE, KOREA</p>
           <h1 id="hero-title">TRACE</h1>
         </div>
         <div class="hero-bottom">
@@ -89,8 +93,8 @@
       <div class="section-shell">
         <div>
           <h2 id="film-title" class="section-title reveal">건물 외관</h2>
-          <p class="lead-copy reveal">두 날개가 만나는 지점에 1층 입구를 두었습니다. 로비에서 전시와 카페로 갈 수 있고, 계단과 엘리베이터는 2층 전시로 이어집니다.</p>
-          <p class="lead-copy reveal">2층 중앙에는 물결 미디어 갤러리를 두고, 그 옆에 조력에너지 전시를 배치했습니다. 관람을 마친 뒤에는 라운지와 기념품점에 들를 수 있습니다.</p>
+          <p class="lead-copy reveal">1층 입구는 두 날개가 만나는 지점에 있습니다. 로비는 전시·카페로, 계단과 엘리베이터는 2층으로 이어집니다.</p>
+          <p class="lead-copy reveal">2층에는 물결 미디어 갤러리와 조력에너지 전시가 있습니다. 관람 후 라운지와 기념품점으로 이어집니다.</p>
           <figure class="film-figure reveal">
             <div class="film-frame"><video class="auto-video" muted loop playsinline preload="none" poster="assets/facade.webp" data-src="assets/facade.mp4" aria-label="TRACE 건물 외관 영상"></video><button class="film-open" type="button" data-open="facade" data-pointer-label="PLAY REEL" aria-label="건물 외관 영상 열기"></button></div>
             <figcaption><span>EXTERIOR FILM</span><button class="line-action" type="button" data-open="facade"><span>영상 보기</span><i aria-hidden="true">↗</i></button></figcaption>
@@ -191,36 +195,22 @@
         <div class="location-heading">
           <h2 class="section-title reveal" id="location-heading">층별 안내</h2>
         </div>
-        <section class="location-floor" id="map-floor-2f" aria-labelledby="map-heading-2f">
-          <div class="location-floor-copy">
-            <h3 id="map-heading-2f" tabindex="-1">2F</h3>
-            <p class="location-floor-summary">물결 미디어 갤러리와 조력에너지 전시, 라운지, 기념품점이 있는 층입니다.</p>
-            <div class="location-room-list" id="location-rooms-2f" aria-label="2F 공간 목록"></div>
-            <p class="location-note" id="location-note-2f" aria-live="polite"></p>
-
-          </div>
-          <div class="zoning-stage">
-            <div class="zoning-art">
-              <img class="zoning-image" src="assets/spatial/zoning-2f.svg" width="483.283" height="265.806" alt="2층 공간 배치도" draggable="false">
-              <div class="map-pins" id="zoning-pins-2f"></div>
-              <figure class="map-preview" id="map-preview-2f" aria-hidden="true" hidden>
-                <div class="map-preview-media"><img alt=""><span class="map-preview-pin" hidden></span></div>
-                <figcaption><span></span><b>↗</b></figcaption>
-              </figure>
-            </div>
-          </div>
-        </section>
-        <section class="location-floor" id="map-floor-1f" aria-labelledby="map-heading-1f">
+        <div class="floor-tabs" role="tablist" aria-label="층 선택">
+          <button type="button" role="tab" aria-selected="true" aria-controls="map-floor-1f" id="floor-tab-1f" data-floor-tab="1f">1F</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="map-floor-2f" id="floor-tab-2f" data-floor-tab="2f" tabindex="-1">2F</button>
+        </div>
+        <div class="floor-stack">
+        <section class="location-floor is-active" id="map-floor-1f" aria-labelledby="map-heading-1f">
           <div class="location-floor-copy">
             <h3 id="map-heading-1f" tabindex="-1">1F</h3>
             <p class="location-floor-summary">로비에서 물의 원리 전시, 부품 체험관, 청음실, 카페로 이어집니다.</p>
             <div class="location-room-list" id="location-rooms-1f" aria-label="1F 공간 목록"></div>
             <p class="location-note" id="location-note-1f" aria-live="polite"></p>
-            <p class="stairs-guidance" id="stairs-status" role="status">1층에서 2층으로 올라가는 계단은 5번입니다.</p>
+            <p class="stairs-guidance" id="stairs-status" role="status"></p>
           </div>
           <div class="zoning-stage">
             <div class="zoning-art">
-              <img class="zoning-image" src="assets/spatial/zoning-1f.svg" width="483.283" height="265.806" alt="1층 공간 배치도" draggable="false">
+              <img class="zoning-image" src="assets/spatial/zoning-1f.svg" width="502" height="276" alt="1층 공간 배치도" draggable="false">
               <div class="map-pins" id="zoning-pins-1f"></div>
                   <div class="stair-link-arrow" role="img" aria-label="1층 계단에서 2층으로 올라가는 방향">
                     <svg width="26" height="58" viewBox="0 0 30 64" fill="none" aria-hidden="true"><path d="M15 57V10M5 21L15 10L25 21" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -232,6 +222,26 @@
             </div>
           </div>
         </section>
+        <section class="location-floor" inert aria-hidden="true" id="map-floor-2f" aria-labelledby="map-heading-2f">
+          <div class="location-floor-copy">
+            <h3 id="map-heading-2f" tabindex="-1">2F</h3>
+            <p class="location-floor-summary">물결 미디어 갤러리와 조력에너지 전시, 라운지, 기념품점이 있는 층입니다.</p>
+            <div class="location-room-list" id="location-rooms-2f" aria-label="2F 공간 목록"></div>
+            <p class="location-note" id="location-note-2f" aria-live="polite"></p>
+
+          </div>
+          <div class="zoning-stage">
+            <div class="zoning-art">
+              <img class="zoning-image" src="assets/spatial/zoning-2f.svg" width="502" height="276" alt="2층 공간 배치도" draggable="false">
+              <div class="map-pins" id="zoning-pins-2f"></div>
+              <figure class="map-preview" id="map-preview-2f" aria-hidden="true" hidden>
+                <div class="map-preview-media"><img alt=""><span class="map-preview-pin" hidden></span></div>
+                <figcaption><span></span><b>↗</b></figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+        </div>
         <a class="source-link location-source" href="https://www.figma.com/design/3s1onxXs7HM8l1XCrC6t5r/?node-id=885-7604" target="_blank" rel="noopener">원본 조닝 ↗</a>
       </div>
     </section>
@@ -244,8 +254,21 @@
           </div>
         </div>
         <div class="space-grid" id="space-grid" aria-label="공간 갤러리"></div>
+
+      </div>
+    </section>
+
+    <section class="video-gallery section-pad" id="video-gallery" aria-labelledby="video-gallery-title">
+      <div class="section-shell">
+        <h2 class="section-title reveal" id="video-gallery-title" lang="en">VIDEO</h2>
+        <div class="video-slots">
+          <figure class="video-slot reveal" data-video-slot="0"><div class="video-placeholder" aria-label="영상 준비 중"><span class="video-play" aria-hidden="true">▷</span><span lang="en">COMING SOON</span></div></figure>
+          <figure class="video-slot reveal" data-video-slot="1"><div class="video-placeholder" aria-label="영상 준비 중"><span class="video-play" aria-hidden="true">▷</span><span lang="en">COMING SOON</span></div></figure>
+          <figure class="video-slot reveal" data-video-slot="2"><div class="video-placeholder" aria-label="영상 준비 중"><span class="video-play" aria-hidden="true">▷</span><span lang="en">COMING SOON</span></div></figure>
+        </div>
         <div class="archive-more">
           <h3 lang="en">Want to see more?</h3>
+          <div class="archive-scroll-cue" aria-hidden="true"><svg width="24" height="38" viewBox="0 0 24 38" fill="none"><rect x="3" y="1" width="18" height="29" rx="9" stroke="currentColor"/><path class="scroll-wheel" d="M12 8V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 33L12 37L16 33" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <a class="cv-slosh" href="https://znaiqp.github.io/jina-portfolio/" lang="en" aria-label="VIEW CV"><span class="cv-label">VIEW CV ↗</span></a>
         </div>
       </div>
@@ -256,7 +279,6 @@
   <footer class="footer">
     <div class="section-shell footer-top">
       <a href="#home" class="footer-logo" aria-label="TRACE 시작 화면"><img src="assets/trace-logo.svg" width="267" height="86" alt=""></a>
-      <p>TRACE · 시화 조력뮤지엄 졸업설계, 2026</p>
       <a href="#home" class="line-action"><span>맨 위로</span><i aria-hidden="true">↑</i></a>
     </div>
   </footer>
