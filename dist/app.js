@@ -1,87 +1,566 @@
 'use strict';
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-let motionPaused=reduced.matches;
-const spaces=[
- {key:'facade',title:'파사드',en:'EXTERIOR',floor:'exterior',tag:'SITE / ARCHITECTURE',desc:'물과 대지의 경계를 따라 펼쳐지는 TRACE의 첫 풍경.'},
- {key:'lobby',title:'로비',en:'LOBBY',floor:'1f',tag:'1F / ARRIVAL',desc:'물결 미디어월과 빛의 움직임이 관람의 시작을 엽니다.'},
- {key:'exhibition-a',title:'1층 전시관 — 물의 흔적',en:'EXHIBITION 01',floor:'1f',tag:'1F / EXHIBITION',desc:'물의 움직임과 전시물이 겹쳐지며 장소의 이야기를 전합니다.'},
- {key:'exhibition-b',title:'1층 전시관 — 에너지의 흐름',en:'EXHIBITION 02',floor:'1f',tag:'1F / INTERACTION',desc:'직접 움직이고 관찰하며 물과 에너지의 관계를 읽는 공간.'},
- {key:'showcase',title:'쇼케이스',en:'SHOWCASE',floor:'1f',tag:'1F / COLLECTION',desc:'자연이 남긴 형태와 시간을 가까이에서 마주하는 장면.'},
- {key:'listening',title:'청음실',en:'LISTENING ROOM',floor:'1f',tag:'1F / IMMERSION',desc:'빛과 소리에 둘러싸여 물의 풍경 속으로 잠기는 경험.'},
- {key:'corridor',title:'2층 복도',en:'THE PASSAGE',floor:'2f',tag:'2F / CIRCULATION',desc:'길게 드리운 빛과 그림자를 따라 다음 장면으로 이동합니다.'},
- {key:'lounge',title:'라운지',en:'LOUNGE',floor:'2f',tag:'2F / REST',desc:'전시의 여운을 머금고, 물결과 빛 사이에서 잠시 머무는 곳.'}
-];
-$('#space-grid').innerHTML=spaces.map((s,i)=>`<article class="space-card reveal" data-space="${s.key}" data-floor="${s.floor}"><div class="space-media"><video class="auto-video" data-src="assets/${s.key}.mp4" poster="assets/${s.key}.webp" muted loop autoplay playsinline preload="none" aria-label="${s.title} 공간 영상"></video><button class="space-open" data-open="${s.key}" aria-label="${s.title} 영상 크게 보기"><span>${String(i+1).padStart(2,'0')} / ${s.en}</span><span aria-hidden="true">↗</span></button></div><div class="space-meta"><span>${s.tag}</span><span>TRACE SPACE FILM / ${String(i+1).padStart(2,'0')}</span></div><h3>${s.title}</h3><p>${s.desc}</p></article>`).join('');
-const visibleVideos=new Set();
-function playVideo(v){if(!motionPaused&&!v.dataset.userPaused&&!$('#media-dialog').open){v.muted=true;v.play().catch(()=>{});}}
-const videoObserver=new IntersectionObserver(entries=>{for(const e of entries){const v=e.target;if(e.isIntersecting){visibleVideos.add(v);if(v.dataset.src&&!v.src){v.src=v.dataset.src;v.load();}playVideo(v);}else{visibleVideos.delete(v);v.pause();}}},{rootMargin:'80px 0px',threshold:.08});
-$$('.auto-video').forEach(v=>videoObserver.observe(v));
-const revealObserver=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealObserver.unobserve(e.target);}})},{threshold:.08});
-$$('.reveal').forEach(e=>revealObserver.observe(e));
-const menuButton=$('.menu-toggle'),mobileMenu=$('#mobile-menu');
-function closeMenu(){menuButton.setAttribute('aria-expanded','false');mobileMenu.hidden=true;menuButton.setAttribute('aria-label','메뉴 열기');}
-menuButton.addEventListener('click',()=>{const open=menuButton.getAttribute('aria-expanded')!=='true';menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');mobileMenu.hidden=!open;});
-$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{closeMenu();a.blur();}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
-$('.media-pause').addEventListener('click',e=>{const v=$('#experience-video'),paused=!v.paused;if(paused){v.dataset.userPaused='true';v.pause();}else{delete v.dataset.userPaused;playVideo(v);}e.currentTarget.textContent=paused?'▶':'Ⅱ';e.currentTarget.setAttribute('aria-label',paused?'체험 영상 재생':'체험 영상 일시정지');});
-const experiences=[{key:'lobby',caption:'01 / LOBBY — FEEL THE FLOW',aria:'로비의 물결 미디어월 영상'},{key:'showcase',caption:'02 / SHOWCASE — READ THE MEMORY',aria:'쇼케이스 전시 공간 영상'},{key:'exhibition-b',caption:'03 / EXHIBITION — MOVE THE ENERGY',aria:'에너지 체험 전시 공간 영상'}];
-let experienceIndex=0;
-function setExperience(index,focus=false){if(index===experienceIndex)return;experienceIndex=index;const item=experiences[index],v=$('#experience-video');$$('.experience-tab').forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-selected',String(i===index));b.tabIndex=i===index?0:-1;});v.pause();v.poster=`assets/${item.key}.webp`;v.src=`assets/${item.key}.mp4`;v.setAttribute('aria-label',item.aria);delete v.dataset.userPaused;v.load();$('#experience-caption').textContent=item.caption;$('#experience-panel').setAttribute('aria-labelledby',`exp-tab-${index}`);$('.media-pause').textContent='Ⅱ';$('.media-pause').setAttribute('aria-label','체험 영상 일시정지');if(visibleVideos.has(v))playVideo(v);if(focus)$(`#exp-tab-${index}`).focus();}
-$$('.experience-tab').forEach((b,i)=>{b.tabIndex=i===0?0:-1;b.addEventListener('click',()=>setExperience(i));b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')setExperience(i);});b.addEventListener('keydown',e=>{let n;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=(i+1)%3;else if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=(i+2)%3;else if(e.key==='Home')n=0;else if(e.key==='End')n=2;if(n!==undefined){e.preventDefault();setExperience(n,true);}});});
-$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.filter;$$('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});$('#space-grid').classList.toggle('filtered',f!=='all');$$('.space-card').forEach(c=>{const hidden=f!=='all'&&c.dataset.floor!==f;c.classList.toggle('filtered-out',hidden);c.classList.add('visible');const v=$('video',c);if(hidden){visibleVideos.delete(v);v.pause();}});}));
-const dialog=$('#media-dialog'),dialogVideo=$('#dialog-video'),dialogImage=$('#dialog-image');let dialogIndex=0,stillMode=false,dialogTrigger;
-function renderDialog(){const s=spaces[dialogIndex];$('#dialog-title').textContent=s.title;$('#dialog-index').textContent=s.tag;$('#dialog-description').textContent=s.desc;$('#dialog-count').textContent=`${String(dialogIndex+1).padStart(2,'0')} / 08`;dialogVideo.pause();dialogVideo.src=`assets/${s.key}.mp4`;dialogVideo.poster=`assets/${s.key}.webp`;dialogVideo.setAttribute('aria-label',s.title+' 공간 영상');dialogImage.src=`assets/${s.key}.webp`;dialogImage.alt=s.title+' 렌더링 이미지';dialogVideo.hidden=stillMode;dialogImage.hidden=!stillMode;$('#view-mode').textContent=stillMode?'영상 보기':'이미지 보기';$('#view-mode').setAttribute('aria-pressed',String(stillMode));if(!stillMode&&!motionPaused){dialogVideo.muted=true;dialogVideo.play().catch(()=>{});}}
-function openDialog(key,trigger){dialogTrigger=trigger;dialogIndex=spaces.findIndex(s=>s.key===key);if(dialogIndex<0)return;stillMode=false;visibleVideos.forEach(v=>v.pause());dialog.showModal();document.body.classList.add('modal-open');renderDialog();$('#dialog-close').focus();}
-$$('[data-open]').forEach(b=>b.addEventListener('click',()=>openDialog(b.dataset.open,b)));
-$('#dialog-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-dialog.addEventListener('close',()=>{dialogVideo.pause();dialogVideo.removeAttribute('src');dialogVideo.load();document.body.classList.remove('modal-open');visibleVideos.forEach(playVideo);if(!dialog.dataset.locationNavigation)dialogTrigger?.focus();delete dialog.dataset.locationNavigation;});
-$('#dialog-prev').addEventListener('click',()=>{dialogIndex=(dialogIndex+spaces.length-1)%spaces.length;renderDialog();});$('#dialog-next').addEventListener('click',()=>{dialogIndex=(dialogIndex+1)%spaces.length;renderDialog();});$('#view-mode').addEventListener('click',()=>{stillMode=!stillMode;renderDialog();});dialog.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#dialog-next').click();if(e.key==='ArrowLeft')$('#dialog-prev').click();});
-$$('[data-slot]').forEach(el=>{const text=el.dataset.slot;el.setAttribute('aria-label',text);const track=document.createElement('span');track.className='slot-track';track.setAttribute('aria-hidden','true');[text,'흐르는 물결을,','감각의 흐름을,',text].forEach(t=>{const span=document.createElement('span');span.textContent=t;track.appendChild(span);});el.textContent='';el.appendChild(track);});
-const slotObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-inview');slotObserver.unobserve(e.target);}}),{threshold:.4});$$('[data-slot]').forEach(el=>slotObserver.observe(el));
-function animateNumber(el){if(el.dataset.animated)return;el.dataset.animated='true';const number=el.dataset.number,prefix=el.dataset.prefix||'';el.setAttribute('aria-label',prefix+number);el.textContent='';if(prefix){const p=document.createElement('span');p.textContent=prefix;p.setAttribute('aria-hidden','true');p.className='decimal';el.appendChild(p);}for(const [i,ch] of [...number].entries()){if(ch==='.'){const d=document.createElement('span');d.textContent='.';d.setAttribute('aria-hidden','true');d.className='decimal';el.appendChild(d);continue;}const win=document.createElement('span');win.className='digit-window';win.setAttribute('aria-hidden','true');const reel=document.createElement('span');reel.className='digit-reel';const target=20+Number(ch);for(let n=0;n<=target;n++){const d=document.createElement('span');d.textContent=n%10;reel.appendChild(d);}win.appendChild(reel);el.appendChild(win);reel.style.transitionDelay=`${i*.075}s`;requestAnimationFrame(()=>requestAnimationFrame(()=>{reel.style.transform=`translateY(-${target*1.1}em)`;}));}}
-const numberObserver=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){animateNumber(e.target);numberObserver.unobserve(e.target);}})},{threshold:.35});$$('.odometer').forEach(e=>numberObserver.observe(e));
-const manifesto=$('[data-word-reveal]');const words=manifesto.textContent.split(' ');manifesto.setAttribute('aria-label',manifesto.textContent);manifesto.innerHTML=words.map(t=>`<span class="word" aria-hidden="true">${t}</span>`).join(' ');const wordElements=$$('.word',manifesto);
-let scrollPending=false;
-function scrollUpdate(){scrollPending=false;const st=window.scrollY,dh=document.documentElement.scrollHeight-innerHeight;$('.page-progress i').style.width=`${Math.min(100,st/Math.max(1,dh)*100)}%`;$('#topbar').classList.toggle('scrolled',st>40);const rect=manifesto.getBoundingClientRect(),p=(innerHeight*.9-rect.top)/(rect.height+innerHeight*.35);wordElements.forEach((w,i)=>w.classList.toggle('read',motionPaused||p>i/words.length));const fr=$('.film-frame'),frRect=fr.getBoundingClientRect();if(innerWidth>780)fr.style.width=`${87+Math.min(1,Math.max(0,(innerHeight-frRect.top)/(innerHeight*.8)))*13}%`;const items=$$('.timeline-item');let active=0;items.forEach((el,i)=>{const r=el.getBoundingClientRect();if(r.top<innerHeight*.58)active=i;el.classList.toggle('passed',r.bottom<innerHeight*.55);});items.forEach((el,i)=>el.classList.toggle('active',i===active));$('#active-year').textContent=items[active].dataset.year;$('#history-progress').style.width=`${(active+1)/items.length*100}%`;}
-window.addEventListener('scroll',()=>{if(!scrollPending){scrollPending=true;requestAnimationFrame(scrollUpdate);}},{passive:true});window.addEventListener('resize',scrollUpdate);scrollUpdate();
-const motionButton=$('#motion-toggle');function setMotion(paused){motionPaused=paused;document.body.classList.toggle('motion-paused',paused);motionButton.setAttribute('aria-pressed',String(paused));motionButton.setAttribute('aria-label',paused?'전체 움직임 재생':'전체 움직임 일시정지');$('span',motionButton).textContent=paused?'▶':'Ⅱ';if(paused){$$('video').forEach(v=>{if(v.id!=='camera-video')v.pause();});}else{visibleVideos.forEach(playVideo);if(dialog.open&&!stillMode)dialogVideo.play().catch(()=>{});}scrollUpdate();}motionButton.addEventListener('click',()=>setMotion(!motionPaused));setMotion(motionPaused);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)$$('video').forEach(v=>{if(v.id!=='camera-video')v.pause();});else if(!motionPaused){visibleVideos.forEach(playVideo);if(dialog.open&&!stillMode)dialogVideo.play().catch(()=>{});}});
-// A flowing field made of small, translucent ribbons. Pointer and hand input share one target.
-const canvas=$('#water-canvas'),ctx=canvas.getContext('2d',{alpha:true});let cw=0,ch=0,waterTime=0,lastFrame=0,heroVisible=true;
-const pointer={x:.5,y:.5,active:false,speed:0};let lastPointer={x:.5,y:.5};
-function resizeWater(){const r=$('.hero').getBoundingClientRect();cw=r.width;ch=r.height;const dpr=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
-window.addEventListener('resize',resizeWater);resizeWater();
-function updatePointer(x,y){pointer.speed=Math.min(1,Math.hypot(x-lastPointer.x,y-lastPointer.y)*12);pointer.x=x;pointer.y=y;pointer.active=true;lastPointer={x,y};}
-$('.hero').addEventListener('pointermove',e=>{const r=$('.hero').getBoundingClientRect();updatePointer((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);});$('.hero').addEventListener('pointerleave',()=>{pointer.active=false;});
-new IntersectionObserver(entries=>{heroVisible=entries[0].isIntersecting;},{threshold:0}).observe($('.hero'));
-const capsuleColors=['#48BFCA','#D7F7F1','#4C7680','#7DD5CE','#A5E7E0'];
-let capsuleSeed=712;
-function capsuleRandom(){capsuleSeed=(capsuleSeed*1664525+1013904223)>>>0;return capsuleSeed/4294967296;}
-const capsules=Array.from({length:155},(_,i)=>({u:capsuleRandom(),v:capsuleRandom(),size:17+capsuleRandom()*49,ratio:1+capsuleRandom()*1.1,rotation:capsuleRandom()*Math.PI,phase:capsuleRandom()*Math.PI*2,depth:.3+capsuleRandom()*.7,color:capsuleColors[i%5],blur:i%6===0?14:i%4===0?7:i%3===0?3:0}));
-let smoothX=.5,smoothY=.5;
-function drawWater(timestamp){requestAnimationFrame(drawWater);if(!heroVisible||document.hidden||timestamp-lastFrame<32)return;const dt=Math.min(.05,(timestamp-lastFrame)/1000||.033);lastFrame=timestamp;if(!motionPaused)waterTime+=dt;smoothX+=(pointer.x-smoothX)*.06;smoothY+=(pointer.y-smoothY)*.06;pointer.speed*=.96;ctx.clearRect(0,0,cw,ch);const mobile=cw<780,t=waterTime*.3;
-for(const p of capsules){const dx=(p.u-.5)*2,dy=(p.v-.5)*2;let x=p.u*cw+Math.sin(t*.8+p.phase)*35*p.depth+(smoothX-.5)*80*p.depth;let y=p.v*ch+Math.cos(t*.65+p.phase)*40*p.depth+(smoothY-.5)*60*p.depth;
-const centerDist=Math.hypot(dx,dy);let safe=Math.min(1,Math.max(.04,(centerDist-.3)*2.1));const pdx=x-pointer.x*cw,pdy=y-pointer.y*ch,dist=Math.hypot(pdx,pdy);const push=pointer.active?Math.exp(-dist*dist/43000)*(60+pointer.speed*100):0;x+=pdx/Math.max(1,dist)*push;y+=pdy/Math.max(1,dist)*push;
-const size=p.size*(mobile?.65:1)*(1+Math.sin(t+p.phase)*.12);ctx.save();ctx.translate(x,y);ctx.rotate(p.rotation+Math.sin(t*.3+p.phase)*.45);ctx.globalAlpha=(p.color==='#4C7680'?.33:.55)*safe;ctx.filter=p.blur?`blur(${p.blur*(mobile?.7:1)}px)`:'none';ctx.fillStyle=p.color;ctx.beginPath();ctx.roundRect(-size*p.ratio/2,-size/2,size*p.ratio,size,size/2);ctx.fill();ctx.restore();}
-ctx.filter='none';const clear=ctx.createRadialGradient(cw*.5,ch*.47,0,cw*.5,ch*.47,cw*(mobile?.38:.28));clear.addColorStop(0,'rgba(255,255,255,.92)');clear.addColorStop(.58,'rgba(255,255,255,.75)');clear.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=clear;ctx.fillRect(0,0,cw,ch);
-}
-requestAnimationFrame(drawWater);
-// Hand tracking starts only after a deliberate camera action. No frames leave the device.
-let cameraStream=null,landmarker=null,cameraFrame=0,cameraStarting=false,lastVideoTime=-1,cameraRun=0;const cameraVideo=$('#camera-video');
-function stopCamera(){cameraRun++;cancelAnimationFrame(cameraFrame);cameraStream?.getTracks().forEach(t=>t.stop());cameraStream=null;cameraVideo.srcObject=null;landmarker?.close();landmarker=null;$('.camera-preview').hidden=true;$('#camera-toggle').setAttribute('aria-pressed','false');$('#camera-toggle').innerHTML='<span class="camera-icon">◎</span> 카메라로 손짓하기 <span>↗</span>';$('#camera-toggle').disabled=false;cameraStarting=false;pointer.active=false;lastVideoTime=-1;}
-async function startCamera(){if(cameraStream||cameraStarting){stopCamera();return;}if(!navigator.mediaDevices?.getUserMedia){$('#camera-feedback').textContent='이 브라우저에서는 카메라를 사용할 수 없습니다. 마우스나 터치로 물결을 움직여보세요.';return;}cameraStarting=true;const run=++cameraRun;$('#camera-toggle').disabled=true;$('#camera-feedback').textContent='카메라와 손 인식을 준비하고 있습니다…';try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});if(run!==cameraRun){cameraStream?.getTracks().forEach(t=>t.stop());return;}cameraVideo.srcObject=cameraStream;await cameraVideo.play();$('.camera-preview').hidden=false;const {FilesetResolver,HandLandmarker}=await import('./assets/vision/vision_bundle.mjs');const vision=await FilesetResolver.forVisionTasks('./assets/vision');if(run!==cameraRun)return;landmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'./assets/vision/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.45,minTrackingConfidence:.45});if(run!==cameraRun){landmarker?.close();return;}$('#camera-feedback').textContent='';$('#camera-toggle').disabled=false;$('#camera-toggle').setAttribute('aria-pressed','true');$('#camera-toggle').innerHTML='<span class="camera-icon">◎</span> 카메라 끄기 <span>×</span>';cameraStarting=false;
-function track(){if(run!==cameraRun||!cameraStream||!landmarker)return;if(cameraVideo.readyState>=2&&cameraVideo.currentTime!==lastVideoTime){lastVideoTime=cameraVideo.currentTime;try{const result=landmarker.detectForVideo(cameraVideo,performance.now()),hand=result.landmarks?.[0];if(hand){const palm=[0,5,9,13,17].map(i=>hand[i]);const x=1-palm.reduce((s,p)=>s+p.x,0)/5,y=palm.reduce((s,p)=>s+p.y,0)/5;updatePointer(Math.min(1,Math.max(0,x)),Math.min(1,Math.max(0,y)));$('#camera-status').textContent='손의 움직임을 따라 물결이 흐릅니다';}else{$('#camera-status').textContent='손바닥을 카메라에 보여주세요';pointer.active=false;}}catch{$('#camera-status').textContent='손 인식을 다시 준비하고 있습니다';}}cameraFrame=requestAnimationFrame(track);}track();
-}catch(error){stopCamera();$('#camera-feedback').textContent=error.name==='NotAllowedError'?'카메라 권한이 허용되지 않았습니다. 마우스나 터치로도 체험할 수 있습니다.':'카메라를 연결하지 못했습니다. 마우스나 터치로 물결을 움직여보세요.';}}
-$('#camera-toggle').addEventListener('click',startCamera);$('#camera-close').addEventListener('click',()=>{stopCamera();$('#camera-feedback').textContent='';});$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.getAttribute('href')!=='#home'&&(cameraStream||cameraStarting))stopCamera();}));window.addEventListener('pagehide',stopCamera);
 
-// Capsule navigation and a soft, inertial gaze cursor.
-let menuTimer;
-function openCapsuleMenu(){clearTimeout(menuTimer);mobileMenu.hidden=false;menuButton.setAttribute('aria-expanded','true');menuButton.setAttribute('aria-label','메뉴 닫기');}
-function deferMenuClose(){menuTimer=setTimeout(()=>{if(!mobileMenu.matches(':hover')&&!menuButton.matches(':hover')&&!mobileMenu.contains(document.activeElement))closeMenu();},220);}
-menuButton.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){clearTimeout(menuTimer);menuTimer=setTimeout(openCapsuleMenu,180);}});menuButton.addEventListener('click',()=>clearTimeout(menuTimer));menuButton.addEventListener('pointerleave',deferMenuClose);mobileMenu.addEventListener('pointerenter',()=>clearTimeout(menuTimer));mobileMenu.addEventListener('pointerleave',deferMenuClose);
-const gaze=$('.gaze-cursor');let gazeX=-100,gazeY=-100,gazeTargetX=-100,gazeTargetY=-100;
-document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;gazeTargetX=e.clientX;gazeTargetY=e.clientY;gaze.classList.add('present');const active=e.target.closest('a,button,[role="tab"]');gaze.classList.toggle('over-control',!!active);$('span',gaze).textContent=e.target.closest('[data-open]')?'VIEW':active?'↗':'';},{passive:true});document.addEventListener('pointerleave',()=>gaze.classList.remove('present'));
-function moveGaze(){gazeX+=(gazeTargetX-gazeX)*.22;gazeY+=(gazeTargetY-gazeY)*.22;gaze.style.transform=`translate3d(${gazeX}px,${gazeY}px,0)`;requestAnimationFrame(moveGaze);}requestAnimationFrame(moveGaze);
-const lenticular=$('.experience-media'),lenticularImage=$('.lenticular-layer');
-lenticular.addEventListener('pointermove',e=>{const r=lenticular.getBoundingClientRect(),x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));lenticularImage.src=`assets/${experiences[(experienceIndex+1)%3].key}.webp`;lenticularImage.style.clipPath=`polygon(${x-20}% 0,${x+20}% 0,${x+20}% 100%,${x-20}% 100%)`;lenticular.classList.add('lenticular-active');});lenticular.addEventListener('pointerleave',()=>lenticular.classList.remove('lenticular-active'));lenticular.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')lenticular.classList.remove('lenticular-active');});
+const $=(selector,root=document)=>root.querySelector(selector);
+const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const mouse=window.matchMedia('(hover: hover) and (pointer: fine)');
+let motionPaused=reduced.matches;
+
+const spaces=[
+  {key:'facade',title:'건물 외관',tag:'EXTERIOR',floor:'exterior',desc:'시화호 물가를 따라 두 날개가 꺾여 만나는 건물입니다.'},
+  {key:'lobby',title:'진입 로비',tag:'1F / LOBBY',floor:'1f',desc:'입구 앞 미디어월에서 물의 움직임을 보여줍니다. 로비는 전시와 카페로 이어집니다.'},
+  {key:'exhibition-a',title:'물의 원리 전시',tag:'1F / EXHIBITION',floor:'1f',desc:'물의 움직임과 조력발전에 쓰이는 장치를 함께 볼 수 있습니다.'},
+  {key:'exhibition-b',title:'조력발전 부품 체험관',tag:'1F / TIDAL POWER',floor:'1f',desc:'발전에 쓰이는 기어와 부품을 가까이에서 살펴보는 공간입니다.'},
+  {key:'listening',title:'레나드 효과 청음실',tag:'1F / LISTENING ROOM',floor:'1f',desc:'앉아서 물의 영상과 소리를 감상할 수 있습니다.'},
+  {key:'corridor',title:'2층 복도',tag:'2F / CORRIDOR',floor:'2f',desc:'계단에서 올라오면 복도를 지나 전시실로 이어집니다.'},
+  {key:'tidal-energy',title:'조력에너지 전시',tag:'2F / TIDAL ENERGY',floor:'2f',desc:'발전 장치의 부품과 움직임을 살펴보는 전시 공간입니다.',hasVideo:false},
+  {key:'lounge',title:'라운지',tag:'2F / LOUNGE',floor:'2f',desc:'물과 조명이 반사되는 벽 앞에서 쉬어 갈 수 있습니다.'},
+  {key:'shop',title:'기념품점',tag:'2F / SHOP',floor:'2f',desc:'전시를 본 뒤 들를 수 있는 기념품점입니다.',hasVideo:false},
+  {key:'lookout',title:'시화호 전망',tag:'SIHWA LAKE',floor:'view',desc:'큰 창 너머로 시화호와 조력발전 시설이 보입니다.',hasVideo:false},
+  {key:'showcase',title:'쇼케이스',tag:'1F / SHOWCASE',floor:'1f',desc:'진열장에 놓인 전시물을 가까이에서 살펴보는 공간입니다.',hasImage:false}
+];
+
+const asset=(key,extension)=>`assets/${key}.${extension}`;
+const numberLabel=value=>String(value).padStart(2,'0');
+const hasImage=space=>space.hasImage!==false;
+const hasVideo=space=>space.hasVideo!==false;
+const gallerySpaces=spaces.filter(hasImage);
+const videoSpaces=spaces.filter(hasVideo);
+const spaceGrid=$('#space-grid');
+
+spaceGrid.innerHTML=spaces.map(space=>{
+  const {key,title,tag,floor,desc}=space;
+  const media=hasVideo(space)
+    ? `<video class="auto-video" data-src="${asset(key,'mp4')}" poster="${asset(key,'webp')}" muted loop playsinline preload="none" aria-label="${title} 영상"></video>`
+    : `<img src="${asset(key,'webp')}" alt="${title} 렌더링" loading="lazy">`;
+  const actions=[
+    hasImage(space)?`<button type="button" class="line-action" data-open="${key}" data-still><span>갤러리 보기</span><i aria-hidden="true">+</i></button>`:'',
+    hasVideo(space)?`<button type="button" class="line-action" data-open="${key}"><span>영상 보기</span><i aria-hidden="true">↗</i></button>`:''
+  ].join('');
+  return `<article class="space-card" data-floor="${floor}">
+    <div class="space-media">
+      ${media}
+      <button type="button" class="media-hit" data-open="${key}" ${hasImage(space)?'data-still':''} data-pointer-label="${hasImage(space)?'VIEW GALLERY':'PLAY REEL'}" aria-label="${title} ${hasImage(space)?'이미지 보기':'영상 보기'}" aria-describedby="archive-copy-${key}"></button>
+    </div>
+    <div class="space-caption">
+      <span class="eyebrow">${tag}</span>
+      <h3>${title}</h3>
+      <p id="archive-copy-${key}">${desc}</p>
+      <div class="space-actions">${actions}</div>
+    </div>
+  </article>`;
+}).join('');
+
+const dialog=$('#media-dialog'),dialogVideo=$('#dialog-video'),dialogImage=$('#dialog-image'),zoomButton=$('#dialog-zoom');
+const visibleVideos=new Set();
+function playVideo(video){
+  if(!motionPaused&&!document.hidden&&!video.dataset.userPaused&&!dialog.open){
+    video.muted=true;
+    video.play().catch(()=>{});
+  }
+}
+const videoObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    const video=entry.target;
+    if(entry.isIntersecting){
+      visibleVideos.add(video);
+      if(video.dataset.src&&!video.hasAttribute('src'))video.src=video.dataset.src;
+      playVideo(video);
+    }else{
+      visibleVideos.delete(video);
+      video.pause();
+    }
+  }
+},{rootMargin:'80px 0px',threshold:.08});
+$$('.auto-video').forEach(video=>videoObserver.observe(video));
+
+document.documentElement.classList.add('site-ready');
+const revealObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    entry.target.classList.add('visible');
+    revealObserver.unobserve(entry.target);
+  }
+},{threshold:.12});
+$$('.reveal').forEach(element=>revealObserver.observe(element));
+
+const menuButton=$('.menu-toggle'),mobileMenu=$('#mobile-menu');
+function setMenu(open){
+  menuButton.setAttribute('aria-expanded',String(open));
+  menuButton.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');
+  mobileMenu.hidden=!open;
+}
+menuButton.addEventListener('click',()=>setMenu(mobileMenu.hidden));
+mobileMenu.addEventListener('click',event=>{if(event.target.closest('a'))setMenu(false);});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')setMenu(false);});
+
+const projectNav=$('.project-nav'),projectTrigger=$('.project-trigger'),projectLinks=$('#project-links');
+function setProjectMenu(open){
+  projectTrigger.setAttribute('aria-expanded',String(open));
+  projectLinks.hidden=!open;
+}
+projectNav.addEventListener('pointerenter',event=>{
+  if(event.pointerType==='mouse')setProjectMenu(true);
+});
+projectNav.addEventListener('pointerleave',()=>{
+  if(!projectNav.contains(document.activeElement))setProjectMenu(false);
+});
+projectTrigger.addEventListener('click',event=>setProjectMenu(event.detail===0?projectLinks.hidden:true));
+projectNav.addEventListener('focusout',event=>{
+  if(!projectNav.contains(event.relatedTarget))setProjectMenu(false);
+});
+projectLinks.addEventListener('click',()=>setProjectMenu(false));
+document.addEventListener('click',event=>{
+  if(!projectNav.contains(event.target))setProjectMenu(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!projectLinks.hidden){
+    setProjectMenu(false);
+    projectTrigger.focus();
+  }
+});
+
+const experiences=['lobby','showcase','exhibition-b'].map(key=>spaces.find(space=>space.key===key));
+const experienceSection=$('#experience'),experienceStage=$('.experience-stage');
+const experienceTabs=$$('.experience-tab'),experienceVideo=$('#experience-video');
+const experiencePause=$('.media-pause');
+const sceneMotion=window.matchMedia('(min-height: 540px) and (min-width: 781px)');
+let experienceIndex=0,sceneAnimation;
+experiencePause.addEventListener('click',()=>{
+  const paused=!experienceVideo.dataset.userPaused;
+  if(paused){
+    experienceVideo.dataset.userPaused='true';
+    experienceVideo.pause();
+  }else{
+    delete experienceVideo.dataset.userPaused;
+    playVideo(experienceVideo);
+  }
+  experiencePause.textContent=paused?'▶':'Ⅱ';
+  experiencePause.setAttribute('aria-label',paused?'전시 영상 재생':'전시 영상 일시정지');
+});
+
+function setExperience(index){
+  if(index===experienceIndex)return;
+  experienceIndex=index;
+  const space=experiences[index];
+  experienceTabs.forEach((button,i)=>{
+    button.classList.toggle('active',i===index);
+    button.setAttribute('aria-selected',String(i===index));
+    button.tabIndex=i===index?0:-1;
+  });
+  experienceVideo.pause();
+  experienceVideo.poster=asset(space.key,'webp');
+  experienceVideo.src=asset(space.key,'mp4');
+  experienceVideo.setAttribute('aria-label',space.title+' 영상');
+  $('#experience-caption').textContent=space.tag;
+  $('#experience-title').textContent=space.title;
+  $('#experience-description').textContent=space.desc;
+  $('#experience-open').dataset.open=space.key;
+  const gallery=$('#experience-gallery');
+  gallery.hidden=!hasImage(space);
+  gallery.dataset.open=space.key;
+  $('#experience-panel').setAttribute('aria-labelledby',`exp-tab-${index}`);
+  if(visibleVideos.has(experienceVideo))playVideo(experienceVideo);
+  sceneAnimation?.cancel();
+  if(!motionPaused){
+    sceneAnimation=experienceVideo.animate([{opacity:.48,transform:'scale(1.025)'},{opacity:1,transform:'scale(1)'}],{duration:520,easing:'cubic-bezier(.2,.65,.22,1)'});
+  }
+}
+function scrollExperience(){
+  if(motionPaused||!sceneMotion.matches)return;
+  const bounds=experienceSection.getBoundingClientRect();
+  const distance=bounds.height-experienceStage.offsetHeight;
+  if(distance<=0||bounds.top>=innerHeight||bounds.bottom<=0)return;
+  const progress=Math.max(0,Math.min(1,-bounds.top/distance));
+  setExperience(Math.round(progress*(experiences.length-1)));
+}
+function chooseExperience(index){
+  setExperience(index);
+  if(!motionPaused&&sceneMotion.matches){
+    const bounds=experienceSection.getBoundingClientRect();
+    const distance=bounds.height-experienceStage.offsetHeight;
+    window.scrollTo({top:window.scrollY+bounds.top+distance*index/(experiences.length-1),behavior:'instant'});
+  }
+}
+experienceTabs.forEach((button,i)=>{
+  button.tabIndex=i===0?0:-1;
+  button.addEventListener('click',()=>chooseExperience(i));
+  button.addEventListener('keydown',event=>{
+    const count=experienceTabs.length;
+    const keys={ArrowRight:(i+1)%count,ArrowLeft:(i+count-1)%count,Home:0,End:count-1};
+    const index=keys[event.key];
+    if(index===undefined)return;
+    event.preventDefault();
+    chooseExperience(index);
+    experienceTabs[index].focus({preventScroll:true});
+  });
+});
+
+function bindHoverAdvance(button,advance){
+  let timer;
+  function stop(){clearTimeout(timer);}
+  function tick(){
+    if(!button.matches(':hover')||button.disabled||!button.getClientRects().length||motionPaused||document.hidden)return;
+    advance();
+    timer=setTimeout(tick,1400);
+  }
+  button.addEventListener('pointerenter',event=>{
+    if(event.pointerType==='mouse'&&mouse.matches&&!motionPaused)timer=setTimeout(tick,750);
+  });
+  for(const event of ['pointerleave','pointerdown','pointercancel','blur'])button.addEventListener(event,stop);
+}
+
+const filters=$$('[data-filter]'),archiveCards=$$('.space-card');
+filters.forEach(button=>button.addEventListener('click',()=>{
+  const floor=button.dataset.filter;
+  filters.forEach(filter=>filter.setAttribute('aria-pressed',String(filter===button)));
+  archiveCards.forEach(card=>{
+    card.hidden=floor!=='all'&&card.dataset.floor!==floor;
+    if(card.hidden){
+      const video=$('video',card);
+      visibleVideos.delete(video);
+      video?.pause();
+    }
+  });
+}));
+
+let dialogIndex=0,stillMode=false,dialogTrigger,dialogAnimation,dialogRoom;
+const dialogPlanPin=$('#dialog-plan-pin'),dialogEdgeNext=$('#dialog-edge-next');
+function setZoom(zoomed){
+  dialog.classList.toggle('zoomed',zoomed);
+  zoomButton.setAttribute('aria-pressed',String(zoomed));
+  zoomButton.setAttribute('aria-label',zoomed?'이미지 축소':'이미지 확대');
+  zoomButton.dataset.pointerLabel=zoomed?'ZOOM OUT':'ZOOM IN';
+  if(floatingTarget===zoomButton)$('span',floatingPointer).textContent=zoomButton.dataset.pointerLabel;
+}
+function playDialogVideo(){
+  if(dialog.open&&!stillMode&&!motionPaused&&!document.hidden)dialogVideo.play().catch(()=>{});
+}
+function renderDialog(direction=0){
+  const space=spaces[dialogIndex];
+  const items=stillMode?gallerySpaces:videoSpaces;
+  const position=dialogRoom?1:items.indexOf(space)+1;
+  const total=dialogRoom?1:items.length;
+  $('#dialog-title').textContent=dialogRoom?.title??space.title;
+  $('#dialog-index').textContent=dialogRoom?`${dialogRoom.floor.toUpperCase()} / ${numberLabel(dialogRoom.n)} / 배치도`:space.tag;
+  $('#dialog-count').textContent=`${numberLabel(position)} / ${numberLabel(total)}`;
+  $('.dialog-progress i').style.width=`${position/total*100}%`;
+  $('#dialog-navigation').hidden=!!dialogRoom;
+  $('#dialog-location').hidden=!!dialogRoom||!galleryLocations[space.key];
+  $('#view-mode').hidden=!!dialogRoom||!(hasVideo(space)&&hasImage(space));
+  $('#view-mode').textContent=stillMode?'영상 보기':'이미지 보기';
+  dialogEdgeNext.hidden=!!dialogRoom||!stillMode;
+  dialogPlanPin.hidden=!dialogRoom;
+  dialog.classList.toggle('plan-view',!!dialogRoom);
+  setZoom(false);
+  dialogVideo.pause();
+  dialogVideo.hidden=stillMode;
+  zoomButton.hidden=!stillMode;
+  dialogAnimation?.cancel();
+  if(stillMode){
+    if(dialogVideo.hasAttribute('src')){
+      dialogVideo.removeAttribute('src');
+      dialogVideo.load();
+    }
+    if(dialogRoom){
+      dialogImage.src=roomPlan(dialogRoom);
+      dialogImage.alt=dialogRoom.title+' 위치 배치도';
+      setRoomPoint(dialogPlanPin,dialogRoom);
+      dialogPlanPin.textContent=dialogRoom.n;
+    }else{
+      dialogImage.src=asset(space.key,'webp');
+      dialogImage.alt=space.title+' 렌더링';
+    }
+  }else{
+    dialogVideo.poster=asset(space.key,'webp');
+    dialogVideo.src=asset(space.key,'mp4');
+    dialogVideo.setAttribute('aria-label',space.title+' 영상');
+    playDialogVideo();
+  }
+  if(!motionPaused){
+    const media=stillMode?$('.dialog-picture'):dialogVideo;
+    dialogAnimation=media.animate([{opacity:.3,translate:`${direction*34}px 0`},{opacity:1,translate:'0 0'}],{duration:360,easing:'ease-out'});
+  }
+}
+function openDialog(key,trigger,showImage=trigger.hasAttribute('data-still'),room=null){
+  const index=spaces.findIndex(space=>space.key===key);
+  if((index<0&&!room)||dialog.open)return;
+  dialogRoom=room;
+  dialogIndex=index;
+  stillMode=!!room||(hasImage(spaces[index])&&(showImage||!hasVideo(spaces[index])));
+  dialogTrigger=trigger;
+  hideMediaPointer();
+  visibleVideos.forEach(video=>video.pause());
+  dialog.showModal();
+  document.body.classList.add('modal-open');
+  renderDialog();
+  $('#dialog-close').focus({preventScroll:true});
+}
+function stepDialog(step){
+  if(dialogRoom)return;
+  const items=stillMode?gallerySpaces:videoSpaces;
+  const index=items.indexOf(spaces[dialogIndex]);
+  dialogIndex=spaces.indexOf(items[(index+step+items.length)%items.length]);
+  renderDialog(step);
+}
+document.addEventListener('click',event=>{
+  const trigger=event.target.closest('[data-open]');
+  if(trigger)openDialog(trigger.dataset.open,trigger);
+});
+$('#dialog-close').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('close',()=>{
+  dialogVideo.pause();
+  dialogVideo.removeAttribute('src');
+  dialogVideo.load();
+  document.body.classList.remove('modal-open');
+  hideMediaPointer();
+  visibleVideos.forEach(playVideo);
+  if(!dialog.dataset.locationNavigation)dialogTrigger?.focus({preventScroll:true});
+  delete dialog.dataset.locationNavigation;
+});
+$('#dialog-prev').addEventListener('click',()=>stepDialog(-1));
+const dialogNext=$('#dialog-next');
+dialogNext.addEventListener('click',()=>stepDialog(1));
+dialogEdgeNext.addEventListener('click',()=>stepDialog(1));
+bindHoverAdvance(dialogNext,()=>{if(stillMode)stepDialog(1);});
+bindHoverAdvance(dialogEdgeNext,()=>stepDialog(1));
+$('#view-mode').addEventListener('click',()=>{stillMode=!stillMode;renderDialog();});
+dialog.addEventListener('keydown',event=>{
+  if(event.target===dialogVideo)return;
+  if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+    event.preventDefault();
+    stepDialog(event.key==='ArrowRight'?1:-1);
+  }
+});
+
+let galleryDrag,dragged=false;
+zoomButton.addEventListener('pointerdown',event=>{
+  if(dialogRoom||!event.isPrimary||event.button!==0)return;
+  dragged=false;
+  galleryDrag={id:event.pointerId,x:event.clientX,y:event.clientY};
+  zoomButton.setPointerCapture(event.pointerId);
+});
+zoomButton.addEventListener('pointerup',event=>{
+  if(galleryDrag?.id!==event.pointerId)return;
+  const dx=event.clientX-galleryDrag.x,dy=event.clientY-galleryDrag.y;
+  galleryDrag=undefined;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){
+    dragged=true;
+    stepDialog(dx<0?1:-1);
+  }
+});
+zoomButton.addEventListener('pointercancel',()=>{galleryDrag=undefined;dragged=false;});
+zoomButton.addEventListener('click',event=>{
+  if(!dragged||event.detail===0)setZoom(!dialog.classList.contains('zoomed'));
+  dragged=false;
+});
+
+// The same follower works on the page and above a native dialog.
+const pagePointer=$('.page-pointer'),dialogPointer=$('.dialog-pointer');
+let floatingTarget,floatingPointer,pointerFrame=0;
+let pointerX=0,pointerY=0,targetX=0,targetY=0;
+function hideMediaPointer(){
+  floatingPointer?.classList.remove('active');
+  floatingPointer=null;
+  floatingTarget=null;
+  cancelAnimationFrame(pointerFrame);
+  pointerFrame=0;
+}
+function followPointer(){
+  pointerFrame=0;
+  if(!floatingPointer)return;
+  pointerX+=(targetX-pointerX)*.26;
+  pointerY+=(targetY-pointerY)*.26;
+  floatingPointer.style.transform=`translate3d(${pointerX}px,${pointerY}px,0)`;
+  if(Math.abs(targetX-pointerX)+Math.abs(targetY-pointerY)>.25)pointerFrame=requestAnimationFrame(followPointer);
+}
+function updatePointerTarget(element){
+  if(!element)return;
+  const pointer=dialog.open?dialogPointer:pagePointer;
+  const target=element.closest('[data-pointer-label]');
+  const label=target?.dataset.pointerLabel||'';
+  if(pointer!==floatingPointer){
+    hideMediaPointer();
+    floatingPointer=pointer;
+    pointerX=targetX;
+    pointerY=targetY;
+    pointer.classList.add('active');
+  }
+  floatingTarget=target;
+  if($('span',pointer).textContent!==label)$('span',pointer).textContent=label;
+  pointer.classList.toggle('labelled',!!label);
+  pointer.classList.toggle('on-control',!!element.closest('button, a'));
+  if(!pointerFrame)pointerFrame=requestAnimationFrame(followPointer);
+}
+document.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse'||!mouse.matches||motionPaused){hideMediaPointer();return;}
+  targetX=event.clientX;
+  targetY=event.clientY;
+  updatePointerTarget(event.target);
+},{passive:true});
+document.addEventListener('pointerout',event=>{if(!event.relatedTarget)hideMediaPointer();});
+window.addEventListener('blur',hideMediaPointer);
+
+// Text Morph — adapted from the supplied Originkit component for scroll-driven numbers.
+function createTextMorph(element,initial,words){
+  const stage=document.createElement('span');
+  stage.className='text-morph-stage';
+  const anchor=document.createElement('span');
+  anchor.className='text-morph-anchor';
+  anchor.textContent=words.reduce((longest,word)=>word.length>longest.length?word:longest,initial);
+  anchor.setAttribute('aria-hidden','true');
+  const layers=Array.from({length:2},()=>{
+    const layer=document.createElement('span');
+    layer.className='text-morph-word';
+    layer.setAttribute('aria-hidden','true');
+    return layer;
+  });
+  stage.append(anchor,...layers);
+  element.replaceChildren(stage);
+  element.classList.add('text-morph');
+  let current=initial,animations=[];
+  function finish(value=current){
+    animations.forEach(animation=>animation.cancel());
+    animations=[];
+    current=value;
+    layers[0].textContent=value;
+    layers[0].style.opacity='1';
+    layers[1].style.opacity='0';
+  }
+  function show(value){
+    if(value===current)return;
+    const previous=current;
+    finish(value);
+    if(motionPaused)return;
+    layers[0].textContent=previous;
+    layers[1].textContent=value;
+    const timing={duration:1000,easing:'ease-in-out',fill:'forwards'};
+    animations=[
+      layers[0].animate([
+        {opacity:1,filter:'blur(0px)',transform:'translate(-50%, -50%) scale(1)'},
+        {opacity:0,filter:'blur(20px)',transform:'translate(-50%, -50%) scale(1.2)'}
+      ],timing),
+      layers[1].animate([
+        {opacity:0,filter:'blur(20px)',transform:'translate(-50%, -50%) scale(0.8)'},
+        {opacity:1,filter:'blur(0px)',transform:'translate(-50%, -50%) scale(1)'}
+      ],timing)
+    ];
+  }
+  finish();
+  return {show,finish};
+}
+
+const archiveHeading=$('.archive-more h3');
+const archiveText=archiveHeading.textContent;
+archiveHeading.setAttribute('aria-label',archiveText);
+const archiveMorph=createTextMorph(archiveHeading,motionPaused?archiveText:'',[archiveText]);
+const archiveObserver=new IntersectionObserver(entries=>{
+  if(!entries.some(entry=>entry.isIntersecting))return;
+  archiveMorph.show(archiveText);
+  archiveObserver.disconnect();
+},{threshold:.65});
+archiveObserver.observe(archiveHeading);
+
+const metricMorphs=$$('.odometer').map(element=>{
+  const target=Number(element.dataset.number);
+  const prefix=element.dataset.prefix||'';
+  const places=element.dataset.number.split('.')[1]?.length||0;
+  const values=[0,target/2,target].map(value=>prefix+value.toFixed(places));
+  const final=element.textContent;
+  element.setAttribute('aria-label',final);
+  return {element,values,final,morph:createTextMorph(element,final,values),timers:[]};
+});
+const numberObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    numberObserver.unobserve(entry.target);
+    if(motionPaused)continue;
+    const counter=metricMorphs.find(item=>item.element===entry.target);
+    counter.morph.finish(counter.values[0]);
+    counter.timers=counter.values.slice(1).map((value,index)=>
+      setTimeout(()=>counter.morph.show(value),1000+index*2000));
+  }
+},{threshold:.68});
+metricMorphs.forEach(counter=>numberObserver.observe(counter.element));
+
+const hero=$('.hero'),heroStage=$('.hero-stage'),historyItems=$$('.timeline-item');
+const historyValues=historyItems.map(item=>item.dataset.year);
+const historyMorph=createTextMorph($('#active-year'),historyValues[0],historyValues);
+let scrollPending=false,activeHistoryIndex=-1;
+function scrollUpdate(){
+  scrollPending=false;
+  if(floatingPointer)updatePointerTarget(document.elementFromPoint(targetX,targetY));
+  const top=window.scrollY,pageDistance=document.documentElement.scrollHeight-innerHeight;
+  $('.page-progress i').style.width=`${Math.min(100,top/Math.max(1,pageDistance)*100)}%`;
+  const heroPosition=hero.getBoundingClientRect().top;
+  const inOpening=heroPosition>56;
+  document.body.classList.toggle('opening-active',inOpening);
+  $('#topbar').inert=inOpening;
+  $('#topbar').classList.toggle('scrolled',!inOpening);
+  const progress=motionPaused?0:Math.max(0,Math.min(1,-heroPosition/(heroStage.offsetHeight*.76)));
+  hero.style.setProperty('--hero-scroll',progress);
+  scrollExperience();
+  let active=0;
+  historyItems.forEach((item,i)=>{
+    if(item.getBoundingClientRect().top<innerHeight*.58)active=i;
+  });
+  if(active!==activeHistoryIndex){
+    activeHistoryIndex=active;
+    historyItems.forEach((item,i)=>{
+      const current=i===active;
+      item.classList.toggle('active',current);
+
+    });
+    historyMorph.show(historyValues[active]);
+    $('#history-progress').style.width=`${(active+1)/historyItems.length*100}%`;
+  }
+}
+window.addEventListener('scroll',()=>{
+  if(!scrollPending){
+    scrollPending=true;
+    requestAnimationFrame(scrollUpdate);
+  }
+},{passive:true});
+window.addEventListener('resize',scrollUpdate);
+
+const motionButton=$('#motion-toggle');
+function syncPlayback(){
+  if(motionPaused||document.hidden){
+    $$('.auto-video, #dialog-video').forEach(video=>video.pause());
+  }else{
+    visibleVideos.forEach(playVideo);
+    playDialogVideo();
+  }
+}
+function setMotion(paused){
+  motionPaused=paused;
+  document.body.classList.toggle('motion-paused',paused);
+  motionButton.setAttribute('aria-pressed',String(paused));
+  motionButton.setAttribute('aria-label',paused?'전체 움직임 재생':'전체 움직임 일시정지');
+  $('span',motionButton).textContent=paused?'▶':'Ⅱ';
+  if(paused){
+    hideMediaPointer();
+    metricMorphs.forEach(counter=>{
+      counter.timers.forEach(clearTimeout);
+      counter.timers=[];
+      counter.morph.finish(counter.final);
+    });
+    historyMorph.finish();
+    archiveMorph.finish(archiveText);
+  }
+  syncPlayback();
+  scrollUpdate();
+}
+motionButton.addEventListener('click',()=>setMotion(!motionPaused));
+reduced.addEventListener('change',event=>setMotion(event.matches));
+document.addEventListener('visibilitychange',syncPlayback);
+setMotion(motionPaused);
+
+const heroEntrance=new IntersectionObserver(entries=>{
+  if(!entries.some(entry=>entry.isIntersecting))return;
+  heroEntrance.disconnect();
+  if(motionPaused)return;
+  $('.hero-media img').animate([{scale:1.075,opacity:.4},{scale:1,opacity:1}],{duration:1350,easing:'cubic-bezier(.2,.65,.18,1)'});
+  $('.hero-title').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:800,delay:180,fill:'backwards',easing:'ease-out'});
+},{threshold:.65});
+heroEntrance.observe(heroStage);

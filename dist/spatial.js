@@ -1,38 +1,133 @@
 'use strict';
-// Room locations on the original 483.283 × 265.806 Figma zoning artboards.
+
+// Positions on the original Figma zoning artboards, in artboard coordinates.
+const planWidth=483.283,planHeight=265.806;
 const mapRooms=[
-{id:'f1-lobby',floor:'1f',n:1,title:'진입 로비',relation:'전시·카페·코어의 연결점',description:'1층의 꺾인 접점에 자리한 진입 공간입니다. 전시와 카페, 상층으로 향하는 동선이 이곳에서 연결됩니다.',zone:[181.524,121.324],media:'lobby'},
-{id:'f1-principle',floor:'1f',n:2,title:'물의 원리 전시',relation:'긴 날개의 중앙 체험 영역',description:'1층 긴 날개 중앙에서 물의 움직임과 원리를 관찰하고 체험하는 영역입니다.',zone:[278.304,140.954],media:'exhibition-a'},
-{id:'f1-listening',floor:'1f',n:3,title:'레나드 효과 청음실',relation:'긴 날개 오른쪽 청음 영역',description:'1층 긴 날개의 오른쪽에 위치한 청음 영역입니다. 물의 풍경과 소리를 감각으로 만나는 공간입니다.',zone:[370.384,190.494],media:'listening'},
-{id:'f1-components',floor:'1f',n:4,title:'조력발전 부품 체험관',relation:'장축 외벽 측 부품 체험',description:'1층 긴 날개의 외벽 쪽을 따라 배치된 부품 체험 영역입니다. 중앙의 물의 원리 전시와 나란히 이어집니다.',zone:[335.334,125.554],media:'exhibition-b'},
-{id:'f1-core',floor:'1f',n:5,title:'계단 및 엘리베이터',relation:'꺾인 접점의 수직 연결',description:'짧은 날개와 긴 날개가 만나는 접점에서 1층과 2층을 잇는 수직 동선입니다.',zone:[126.584,93.834]},
-{id:'f1-cafe',floor:'1f',n:6,title:'카페·휴게 공간',relation:'짧은 날개의 카페와 휴게',description:'1층 짧은 날개에 마련된 카페와 휴게 영역입니다. 진입 로비를 통해 주 전시 공간과 연결됩니다.',zone:[82.114,130.384]},
-{id:'f2-arrival',floor:'2f',n:1,title:'상층 진입',relation:'계단·엘리베이터의 도착점',description:'계단과 엘리베이터에서 올라와 2층 관람을 시작하는 지점입니다. 갤러리와 라운지로 이어지는 동선을 연결합니다.',zone:[119.784,90.514]},
-{id:'f2-media',floor:'2f',n:2,title:'물결 미디어 갤러리',relation:'긴 날개의 주 관람 공간',description:'2층 긴 날개에 펼쳐진 주 관람 공간입니다. 물결 미디어와 조력에너지 전시가 나란히 이어집니다.',zone:[285.104,146.094]},
-{id:'f2-energy',floor:'2f',n:3,title:'조력에너지 전시',relation:'갤러리 뒤편의 선형 전시',description:'2층 물결 미디어 갤러리 뒤편에 배치된 선형 전시 영역입니다. 긴 외벽을 따라 에너지의 이야기가 이어집니다.',zone:[366.194,144.584]},
-{id:'f2-shop',floor:'2f',n:4,title:'기념품샵',relation:'사선 외벽을 따르는 공간',description:'2층의 사선 외벽을 따라 자리한 기념품 공간입니다. 상층 진입부와 긴 날개의 전시 공간 사이에 위치합니다.',zone:[211.864,76.624]},
-{id:'f2-lounge',floor:'2f',n:5,title:'라운지',relation:'짧은 날개 끝의 독립 휴게',description:'2층 짧은 날개 끝에 위치한 독립 휴게 공간입니다. 주 관람 공간에서 벗어나 전시의 여운을 느끼며 머무릅니다.',zone:[82.114,129.174],media:'lounge'}
+  {id:'f1-lobby',floor:'1f',n:1,title:'진입 로비',description:'두 날개가 만나는 입구입니다. 미디어월 앞에서 전시, 카페, 계단으로 갈 수 있습니다.',zone:[181.524,121.324],media:'lobby'},
+  {id:'f1-principle',floor:'1f',n:2,title:'물의 원리 전시',description:'물의 움직임과 조력발전 장치를 함께 볼 수 있습니다.',zone:[278.304,140.954],media:'exhibition-a'},
+  {id:'f1-listening',floor:'1f',n:3,title:'레나드 효과 청음실',description:'앉아서 물의 영상과 소리를 감상할 수 있습니다.',zone:[370.384,190.494],media:'listening'},
+  {id:'f1-components',floor:'1f',n:4,title:'조력발전 부품 체험관',description:'발전에 쓰이는 기어와 부품을 살펴보는 공간입니다.',zone:[335.334,125.554],media:'exhibition-b'},
+  {id:'f1-core',floor:'1f',n:5,title:'계단 및 엘리베이터',description:'로비 옆에서 계단이나 엘리베이터로 2층에 갈 수 있습니다.',zone:[126.584,93.834]},
+  {id:'f1-cafe',floor:'1f',n:6,title:'카페·휴게 공간',description:'로비에서 짧은 날개로 들어가면 유리창이 있는 카페와 휴게 공간이 나옵니다.',zone:[82.114,130.384]},
+  {id:'f2-arrival',floor:'2f',n:1,title:'2층 진입부',description:'계단과 엘리베이터에서 나오면 복도를 따라 전시실로 갈 수 있습니다.',zone:[119.784,90.514],media:'corridor'},
+  {id:'f2-media',floor:'2f',n:2,title:'물결 미디어 갤러리',description:'긴 날개 중앙에서 물의 움직임을 영상으로 볼 수 있습니다.',zone:[285.104,146.094]},
+  {id:'f2-energy',floor:'2f',n:3,title:'조력에너지 전시',description:'긴 외벽을 따라 조력발전 장치와 부품을 전시합니다.',zone:[366.194,144.584],media:'tidal-energy'},
+  {id:'f2-shop',floor:'2f',n:4,title:'기념품점',description:'관람을 마치고 계단 쪽으로 돌아올 때 들를 수 있습니다.',zone:[211.864,76.624],media:'shop'},
+  {id:'f2-lounge',floor:'2f',n:5,title:'라운지',description:'물과 조명이 반사되는 벽 앞에서 쉴 수 있습니다.',zone:[82.114,129.174],media:'lounge'}
 ];
-const galleryLocations={lobby:'f1-lobby','exhibition-a':'f1-principle','exhibition-b':'f1-components',showcase:'f1-principle',listening:'f1-listening',corridor:'f2-arrival',lounge:'f2-lounge'};
-const mapRoot=document.querySelector('#space-location');
-let mapFloor='1f',mapRoom=mapRooms[0];
-function mapMarker(room){const x=room.zone[0]/483.283*100,y=room.zone[1]/265.806*100;return `<button type="button" class="location-pin zoning-pin" data-room="${room.id}" data-floor="${room.floor}" style="left:${x}%;top:${y}%" aria-label="${room.floor.toUpperCase()} ${room.n} ${room.title} 위치" aria-pressed="false"><img src="assets/spatial/marker-${room.floor}.svg" width="12.8876" height="12.8876" alt=""><span>${room.n}</span><i class="pin-tooltip">${room.floor.toUpperCase()} · ${room.title}</i></button>`;}
-for(const floor of ['1f','2f'])document.querySelector(`#zoning-pins-${floor}`).innerHTML=mapRooms.filter(r=>r.floor===floor).map(r=>mapMarker(r)).join('');
-document.querySelector('#location-room-list').innerHTML=mapRooms.map(r=>`<button type="button" class="location-room" data-room="${r.id}" data-floor="${r.floor}" aria-pressed="false"><span class="location-room-number"><img src="assets/spatial/legend-${r.floor}.svg" width="14.4985" height="14.4985" alt=""><i>${r.n}</i></span><span><strong>${r.title}</strong><small>${r.relation}</small></span><b>${r.floor.toUpperCase()} ↗</b></button>`).join('');
-function renderLocation(){
-mapRoot.dataset.floor=mapFloor;mapRoot.querySelectorAll('[data-location-floor]').forEach(b=>{const active=b.dataset.locationFloor===mapFloor;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
-mapRoot.querySelectorAll('button[data-room]').forEach(b=>{const r=mapRooms.find(r=>r.id===b.dataset.room),active=mapRoom?.id===r.id;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));b.hidden=b.classList.contains('location-room')&&mapFloor!=='all'&&r.floor!==mapFloor;});
-const upstairs=mapRoom?.floor==='2f';mapRoot.classList.toggle('stairs-active',upstairs);mapRoot.querySelectorAll('.zoning-level').forEach(el=>{const active=mapRoom?.floor===el.dataset.level;el.classList.toggle('active-level',active);});document.querySelector('#stairs-status').textContent=upstairs?'2F 선택 · 깜박이는 화살표가 1층 계단 위치를 안내합니다.':'2층 공간을 선택하면 계단 동선을 안내합니다.';
-document.querySelector('#location-current-floor').textContent=mapFloor==='all'?'ALL FLOORS / 11 SPACES':mapFloor.toUpperCase()+' / '+(mapFloor==='1f'?'6':'5')+' SPACES';
-const media=document.querySelector('#location-preview'),previewButton=document.querySelector('#location-preview-open');
-if(mapRoom){document.querySelector('#location-selection').textContent=`${mapRoom.floor.toUpperCase()} · ${String(mapRoom.n).padStart(2,'0')}`;document.querySelector('#location-title').textContent=mapRoom.title;document.querySelector('#location-relation').textContent=mapRoom.relation;document.querySelector('#location-description').textContent=mapRoom.description;document.querySelector('#zoning-selected').textContent=`${mapRoom.floor.toUpperCase()} · ${mapRoom.n} · ${mapRoom.title}`;if(mapRoom.media){media.src=`assets/${mapRoom.media}.webp`;media.alt=mapRoom.title+' 공간 렌더링';media.hidden=false;previewButton.hidden=false;previewButton.dataset.media=mapRoom.media;}else{media.hidden=true;previewButton.hidden=true;}}else{document.querySelector('#location-selection').textContent='1F + 2F';document.querySelector('#location-title').textContent='건축 전체';document.querySelector('#location-relation').textContent='전시와 휴식을 연결하는 공간 구성';document.querySelector('#location-description').textContent='조닝의 번호나 공간 목록을 눌러 각 공간이 놓인 층과 위치를 확인해보세요.';document.querySelector('#zoning-selected').textContent='공간 번호를 선택하세요';media.src='assets/facade.webp';media.alt='TRACE 파사드';media.hidden=false;previewButton.hidden=false;previewButton.dataset.media='facade';}
+const galleryLocations={lobby:'f1-lobby','exhibition-a':'f1-principle','exhibition-b':'f1-components',showcase:'f1-principle',listening:'f1-listening',corridor:'f2-arrival','tidal-energy':'f2-energy',shop:'f2-shop',lounge:'f2-lounge'};
+const mapRoot=$('#space-location');
+const previews=new Map(['2f','1f'].map(floor=>[floor,$(`#map-preview-${floor}`)]));
+let visiblePreview;
+
+function roomPlan(room){
+  return `assets/spatial/zoning-${room.floor}.svg`;
 }
-function selectLocation(id,{scroll=false}={}){mapRoom=mapRooms.find(r=>r.id===id)||null;mapFloor=mapRoom?.floor||'all';renderLocation();requestAnimationFrame(()=>{const list=document.querySelector('#location-room-list'),button=list.querySelector('.selected');if(button){const r=button.getBoundingClientRect(),lr=list.getBoundingClientRect();if(innerWidth<=780)list.scrollTo({left:list.scrollLeft+r.left-lr.left,behavior:reduced.matches?'instant':'smooth'});else if(r.bottom>lr.bottom||r.top<lr.top)list.scrollTop+=r.top-lr.top;}});if(scroll){mapRoot.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});document.querySelector('#location-title').focus({preventScroll:true});}}
-mapRoot.querySelectorAll('button[data-room]').forEach(b=>b.addEventListener('click',()=>selectLocation(b.dataset.room)));
-mapRoot.querySelectorAll('[data-location-floor]').forEach(b=>b.addEventListener('click',()=>{mapFloor=b.dataset.locationFloor;if(mapFloor!=='all'&&mapRoom?.floor!==mapFloor)mapRoom=mapRooms.find(r=>r.floor===mapFloor);renderLocation();}));
-mapRoot.querySelectorAll('[data-floor-area]').forEach(b=>b.addEventListener('click',()=>{const floor=b.dataset.floorArea;const target=mapRoom?.floor===floor?mapRoom:mapRooms.find(r=>r.floor===floor);selectLocation(target.id);}));
-document.querySelector('#location-preview-open').addEventListener('click',e=>openDialog(e.currentTarget.dataset.media,e.currentTarget));
-function locateGallerySpace(key){selectLocation(galleryLocations[key],{scroll:true});if(key==='corridor'){document.querySelector('#location-preview').src='assets/corridor.webp';document.querySelector('#location-preview').alt='2층 복도';document.querySelector('#location-preview').hidden=false;document.querySelector('#location-preview-open').hidden=false;document.querySelector('#location-preview-open').dataset.media='corridor';document.querySelector('#location-title').textContent='2층 복도 · 상층 연결 동선';document.querySelector('#location-description').textContent='2층 복도는 상층 진입부에서 긴 날개의 미디어 갤러리로 이어지는 연결 동선입니다. 표시된 1번은 그 동선이 시작되는 상층 진입 지점입니다.';}if(key==='showcase'){document.querySelector('#location-preview').src='assets/showcase.webp';document.querySelector('#location-preview').alt='쇼케이스';document.querySelector('#location-preview-open').dataset.media='showcase';document.querySelector('#location-description').textContent='쇼케이스는 1층 물의 원리 전시 영역에서 만나는 전시 요소입니다. 표시된 2번에서 해당 전시 영역의 위치를 확인할 수 있습니다.';}}
-for(const card of document.querySelectorAll('.space-card')){const b=document.createElement('button');b.type='button';b.className='space-location-button';b.textContent='위치 보기 ↗';b.setAttribute('aria-label',card.querySelector('h3').textContent+' 위치 보기');b.addEventListener('click',()=>locateGallerySpace(card.dataset.space));card.querySelector('.space-meta').appendChild(b);}
-document.querySelector('#dialog-location').addEventListener('click',()=>{const key=spaces[dialogIndex].key;dialog.dataset.locationNavigation='true';dialog.close();locateGallerySpace(key);});
-renderLocation();
+function setRoomPoint(element,{zone:[x,y]}){
+  element.style.setProperty('--pin-x',`${x/planWidth*100}%`);
+  element.style.setProperty('--pin-y',`${y/planHeight*100}%`);
+}
+
+for(const floor of ['2f','1f']){
+  const rooms=mapRooms.filter(room=>room.floor===floor);
+  const pins=$(`#zoning-pins-${floor}`);
+  const list=$(`#location-rooms-${floor}`);
+  pins.innerHTML=rooms.map(room=>`
+    <button class="location-pin" type="button" data-room="${room.id}" aria-label="${floor.toUpperCase()} ${room.n} ${room.title} 이미지 보기" aria-haspopup="dialog">
+      <span>${room.n}</span>
+    </button>`).join('');
+  list.innerHTML=rooms.map(room=>`
+    <button class="location-room" type="button" data-room="${room.id}" aria-haspopup="dialog">
+      <span>${numberLabel(room.n)}</span><strong>${room.title}</strong>
+    </button>`).join('');
+  $$('.location-pin',pins).forEach((pin,i)=>setRoomPoint(pin,rooms[i]));
+}
+
+function hideRoomPreview(){
+  if(visiblePreview)visiblePreview.hidden=true;
+  visiblePreview=null;
+  $('.location-pin.previewed',mapRoot)?.classList.remove('previewed');
+}
+
+function showRoomPreview(room){
+  hideRoomPreview();
+  const preview=previews.get(room.floor);
+  const marker=$(`.location-pin[data-room="${room.id}"]`,mapRoot);
+  const img=$('img',preview),pin=$('.map-preview-pin',preview);
+  const src=room.media?asset(room.media,'webp'):roomPlan(room);
+  preview.classList.toggle('plan-preview',!room.media);
+  preview.classList.toggle('preview-below',marker.getBoundingClientRect().top<230);
+  if(img.getAttribute('src')!==src)img.src=src;
+  img.alt=room.title+(room.media?' 렌더링':' 배치도');
+  pin.hidden=!!room.media;
+  if(!room.media){
+    setRoomPoint(pin,room);
+    pin.textContent=room.n;
+  }
+  $('figcaption span',preview).textContent=`${room.floor.toUpperCase()} · ${numberLabel(room.n)}  ${room.title}`;
+  setRoomPoint(preview,room);
+  preview.hidden=false;
+  marker.classList.add('previewed');
+  visiblePreview=preview;
+}
+
+function selectLocation(room){
+  $$('button[data-room]',mapRoot).forEach(button=>{
+    if(button.dataset.room===room.id)button.setAttribute('aria-current','true');
+    else button.removeAttribute('aria-current');
+  });
+  const note=$(`#location-note-${room.floor}`);
+  note.textContent=room.description;
+  const otherFloor=room.floor==='2f'?'1f':'2f';
+  $(`#location-note-${otherFloor}`).textContent='';
+  mapRoot.classList.toggle('stairs-active',room.floor==='2f');
+  $('#stairs-status').textContent=room.floor==='2f'?'2층으로 올라가는 계단이 화살표로 표시됩니다.':'1층에서 2층으로 올라가는 계단은 5번입니다.';
+}
+
+for(const button of $$('button[data-room]',mapRoot)){
+  const room=mapRooms.find(item=>item.id===button.dataset.room);
+  button.addEventListener('pointerenter',event=>{
+    if(event.pointerType==='mouse'&&mouse.matches&&!dialog.open)showRoomPreview(room);
+  });
+  button.addEventListener('pointerleave',()=>{
+    if(!button.matches(':focus-visible'))hideRoomPreview();
+  });
+  button.addEventListener('focus',()=>{
+    if(button.matches(':focus-visible')&&!dialog.open)showRoomPreview(room);
+  });
+  button.addEventListener('blur',hideRoomPreview);
+  button.addEventListener('click',()=>{
+    hideRoomPreview();
+    selectLocation(room);
+    openDialog(room.media,button,true,room.media?null:room);
+  });
+}
+
+function locateGallerySpace(key){
+  const room=mapRooms.find(item=>item.id===galleryLocations[key]);
+  if(!room)return;
+  hideRoomPreview();
+  selectLocation(room);
+  const row=$(`#map-floor-${room.floor}`);
+  row.scrollIntoView({behavior:motionPaused?'instant':'smooth',block:'start'});
+  $(`#map-heading-${room.floor}`).focus({preventScroll:true});
+  if(key==='showcase')$('#location-note-1f').textContent='쇼케이스는 1층 물의 원리 전시 구역의 진열 공간입니다.';
+}
+
+for(const card of $$('.space-card')){
+  const key=card.dataset.space;
+  if(!galleryLocations[key])continue;
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='space-location-button';
+  button.textContent='위치 보기 ↗';
+  button.setAttribute('aria-label',$('h3',card).textContent+' 위치 보기');
+  button.addEventListener('click',()=>locateGallerySpace(key));
+  $('.space-meta',card).appendChild(button);
+}
+$('#dialog-location').addEventListener('click',()=>{
+  const key=spaces[dialogIndex].key;
+  dialog.dataset.locationNavigation='true';
+  dialog.close();
+  locateGallerySpace(key);
+});
