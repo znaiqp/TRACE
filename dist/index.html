@@ -53,7 +53,7 @@
   </svg>
   <main>
     <section class="opening" id="opening" aria-label="TRACE 오프닝">
-      <canvas class="opening-canvas" aria-hidden="true"></canvas>
+      <video class="opening-render auto-video" muted loop playsinline preload="none" poster="assets/facade.webp" data-src="assets/facade.mp4" aria-hidden="true"></video>
       <img class="opening-logo" src="assets/trace-logo.svg" alt="TRACE" width="267" height="86">
       <div class="opening-content">
         <p class="opening-title" lang="en">TRACE</p>
@@ -261,11 +261,7 @@
     <section class="video-gallery section-pad" id="video-gallery" aria-labelledby="video-gallery-title">
       <div class="section-shell">
         <h2 class="section-title reveal" id="video-gallery-title" lang="en">VIDEO</h2>
-        <div class="video-slots">
-          <figure class="video-slot reveal" data-video-slot="0"><div class="video-placeholder" aria-label="영상 준비 중"><span class="video-play" aria-hidden="true">▷</span><span lang="en">COMING SOON</span></div></figure>
-          <figure class="video-slot reveal" data-video-slot="1"><div class="video-placeholder" aria-label="영상 준비 중"><span class="video-play" aria-hidden="true">▷</span><span lang="en">COMING SOON</span></div></figure>
-          <figure class="video-slot reveal" data-video-slot="2"><div class="video-placeholder" aria-label="영상 준비 중"><span class="video-play" aria-hidden="true">▷</span><span lang="en">COMING SOON</span></div></figure>
-        </div>
+        <video class="gallery-video" controls playsinline preload="none" src="assets/facade.mp4" poster="assets/facade.webp" aria-label="TRACE 건물 외관 렌더링 영상"></video>
         <div class="archive-more">
           <h3 lang="en">Want to see more?</h3>
           <div class="archive-scroll-cue" aria-hidden="true"><svg width="24" height="38" viewBox="0 0 24 38" fill="none"><rect x="3" y="1" width="18" height="29" rx="9" stroke="currentColor"/><path class="scroll-wheel" d="M12 8V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 33L12 37L16 33" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></div>

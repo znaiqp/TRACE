@@ -608,15 +608,3 @@ const heroEntrance=new IntersectionObserver(entries=>{
   $('.hero-title').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:800,delay:180,fill:'backwards',easing:'ease-out'});
 },{threshold:.65});
 heroEntrance.observe(heroStage);
-
-// Add future project videos here: {src:'assets/film.mp4',poster:'assets/film.webp',title:'...'}.
-const videoGalleryItems=[];
-videoGalleryItems.slice(0,3).forEach((item,index)=>{
-  const slot=$(`[data-video-slot="${index}"]`);
-  const video=document.createElement('video');
-  video.controls=true;video.playsInline=true;video.preload='metadata';
-  video.src=item.src;
-  if(item.poster)video.poster=item.poster;
-  video.setAttribute('aria-label',item.title||'프로젝트 영상');
-  slot.replaceChildren(video);
-});
