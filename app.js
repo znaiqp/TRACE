@@ -20,10 +20,15 @@ const spaces=[
   {key:'showcase',title:'쇼케이스',tag:'1F / SHOWCASE',floor:'1f',desc:'진열장에 놓인 전시물을 가까이에서 살펴보는 공간입니다.',hasImage:false}
 ];
 
-const refreshedVideos=new Set(['facade','showcase']);
 const revisedVideos=new Set(['lobby','exhibition-b','shop']);
-const asset=(key,extension)=>`assets/${key}.${extension}${revisedVideos.has(key)&&extension==='mp4'?'?v=20261117':refreshedVideos.has(key)&&(extension==='mp4'||key==='showcase'&&extension==='webp')?'?v=20261116':''}`;
-const videoPoster=space=>revisedVideos.has(space.key)?`assets/${space.key}-video-poster.webp?v=20261117`:space.key==='facade'?'assets/facade-video-poster.webp':asset(space.key,'webp');
+function asset(key,extension){
+  if(key==='facade'&&extension==='mp4')return 'assets/facade-fixed.mp4';
+  const filename=`assets/${key}.${extension}`;
+  if(revisedVideos.has(key)&&extension==='mp4')return filename+'?v=20261117';
+  if(key==='showcase'&&(extension==='mp4'||extension==='webp'))return filename+'?v=20261116';
+  return filename;
+}
+const videoPoster=space=>revisedVideos.has(space.key)?`assets/${space.key}-video-poster.webp?v=20261117`:space.key==='facade'?'assets/facade-fixed-poster.jpg':asset(space.key,'webp');
 const numberLabel=value=>String(value).padStart(2,'0');
 const hasImage=space=>space.hasImage!==false;
 const hasVideo=space=>space.hasVideo!==false;
@@ -119,9 +124,16 @@ for(const menu of navDropdowns){
   });
 }
 
-const experiences=['lobby','showcase','exhibition-b'].map(key=>spaces.find(space=>space.key===key));
+const experiences=[
+  {key:'listening',desc:'화석 전시 옆 벤치에 앉아 큰 화면의 물결을 보며 물소리를 듣는 공간입니다.'},
+  {key:'showcase',title:'화석 쇼케이스',desc:'원통형 유리 진열장에 두개골과 여러 종류의 화석을 전시합니다. 진열장 주위를 돌며 각 화석의 형태를 살펴볼 수 있습니다.'},
+  {key:'corridor',desc:'세로 루버 사이로 들어오는 햇빛이 복도에 긴 그림자를 만듭니다. 창가 벤치는 전시실 사이를 이동하며 잠시 쉴 수 있는 자리입니다.'},
+  {key:'lounge',desc:'소파에 앉아 곡면 벽과 바닥에 반사되는 물결빛을 바라보며 쉴 수 있습니다.'},
+  {key:'lookout',desc:'통유리 앞 좌석에서 해설을 들으며 시화호와 조력발전 시설을 바라보는 공간입니다.'}
+].map(scene=>({...spaces.find(space=>space.key===scene.key),...scene}));
 const experienceSection=$('#experience'),experienceStage=$('.experience-stage');
 const experienceTabs=$$('.experience-tab'),experienceVideo=$('#experience-video');
+const experienceImage=$('#experience-image'),experienceOpen=$('#experience-open');
 const experiencePause=$('.media-pause');
 const sceneMotion=window.matchMedia('(min-height: 540px) and (min-width: 781px)');
 let experienceIndex=0,sceneAnimation;
@@ -148,21 +160,37 @@ function setExperience(index){
     button.tabIndex=i===index?0:-1;
   });
   experienceVideo.pause();
-  experienceVideo.poster=videoPoster(space);
-  experienceVideo.src=asset(space.key,'mp4');
-  experienceVideo.setAttribute('aria-label',space.title+' 영상');
+  const moving=hasVideo(space);
+  experienceVideo.hidden=!moving;
+  experienceImage.hidden=moving;
+  experienceOpen.hidden=!moving;
+  experiencePause.hidden=!moving;
+  if(moving){
+    const src=asset(space.key,'mp4');
+    experienceVideo.poster=videoPoster(space);
+    experienceVideo.dataset.src=src;
+    experienceVideo.src=src;
+    experienceVideo.setAttribute('aria-label',space.title+' 영상');
+    if(visibleVideos.has(experienceVideo))playVideo(experienceVideo);
+  }else{
+    delete experienceVideo.dataset.src;
+    experienceVideo.removeAttribute('src');
+    experienceVideo.load();
+    experienceImage.src=asset(space.key,'webp');
+    experienceImage.alt=space.title+' 렌더링';
+  }
   $('#experience-caption').textContent=space.tag;
   $('#experience-title').textContent=space.title;
   $('#experience-description').textContent=space.desc;
-  $('#experience-open').dataset.open=space.key;
+  experienceOpen.dataset.open=space.key;
   const gallery=$('#experience-gallery');
   gallery.hidden=!hasImage(space);
   gallery.dataset.open=space.key;
   $('#experience-panel').setAttribute('aria-labelledby',`exp-tab-${index}`);
-  if(visibleVideos.has(experienceVideo))playVideo(experienceVideo);
   sceneAnimation?.cancel();
   if(!motionPaused){
-    sceneAnimation=experienceVideo.animate([{opacity:.48,transform:'scale(1.025)'},{opacity:1,transform:'scale(1)'}],{duration:520,easing:'cubic-bezier(.2,.65,.22,1)'});
+    const media=moving?experienceVideo:experienceImage;
+    sceneAnimation=media.animate([{opacity:.48,transform:'scale(1.025)'},{opacity:1,transform:'scale(1)'}],{duration:520,easing:'cubic-bezier(.2,.65,.22,1)'});
   }
 }
 function scrollExperience(){

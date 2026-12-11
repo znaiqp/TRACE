@@ -8,9 +8,9 @@
   <title>TRACE — 시화 조력뮤지엄</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261117-logo">
   <link rel="preload" href="assets/Pretendard.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="project.css?v=surface-ripples">
+  <link rel="stylesheet" href="project.css?v=20261211-exhibits">
   <link rel="stylesheet" href="spatial.css?v=20261117">
-  <script src="app.js?v=gallery-hover" defer></script>
+  <script src="app.js?v=20261211-exhibits" defer></script>
   <script src="session-reset.js?v=20261117" defer></script>
   <script src="spatial.js?v=20261117-shop" defer></script>
   <script type="module" src="cv-slosh.js"></script>
@@ -96,7 +96,7 @@
           <p class="lead-copy reveal">1층 입구는 두 날개가 만나는 지점에 있습니다. 로비는 전시·카페로, 계단과 엘리베이터는 2층으로 이어집니다.</p>
           <p class="lead-copy reveal">2층에는 물결 미디어 갤러리와 조력에너지 전시가 있습니다. 관람 후 라운지와 기념품점으로 이어집니다.</p>
           <figure class="film-figure reveal">
-            <div class="film-frame"><video class="auto-video" muted loop playsinline preload="none" poster="assets/facade-video-poster.webp" data-src="assets/facade.mp4?v=20261116" aria-label="TRACE 건물 외관 영상"></video><button class="film-open" type="button" data-open="facade" data-pointer-label="PLAY REEL" aria-label="건물 외관 영상 열기"></button></div>
+            <div class="film-frame"><video class="auto-video" muted loop playsinline preload="none" poster="assets/facade-fixed-poster.jpg" data-src="assets/facade-fixed.mp4" aria-label="TRACE 건물 외관 영상"></video><button class="film-open" type="button" data-open="facade" data-pointer-label="PLAY REEL" aria-label="건물 외관 영상 열기"></button></div>
             <figcaption><span>EXTERIOR FILM</span><button class="line-action" type="button" data-open="facade"><span>영상 보기</span><i aria-hidden="true">↗</i></button></figcaption>
           </figure>
         </div>
@@ -164,25 +164,28 @@
       <div class="experience-stage">
         <div class="experience-grid" id="experience-panel" role="tabpanel" aria-labelledby="exp-tab-0">
           <div class="experience-media">
-            <video id="experience-video" class="auto-video" muted loop playsinline preload="none" data-src="assets/lobby.mp4?v=20261117" poster="assets/lobby-video-poster.webp?v=20261117" aria-label="로비 공간 영상"></video>
+            <video id="experience-video" class="auto-video" muted loop playsinline preload="none" data-src="assets/listening.mp4" poster="assets/listening.webp" aria-label="레나드 효과 청음실 영상"></video>
+            <img id="experience-image" src="assets/lookout.webp" alt="" loading="lazy" hidden>
           </div>
           <div class="experience-top"><h2 id="experience-heading">주요 전시 공간</h2></div>
           <div class="experience-caption">
-            <div><span id="experience-caption" class="eyebrow">1F / LOBBY</span><h3 id="experience-title">로비</h3></div>
+            <div><span id="experience-caption" class="eyebrow">1F / LISTENING ROOM</span><h3 id="experience-title">레나드 효과 청음실</h3></div>
             <div class="experience-copy">
-              <p id="experience-description">입구 앞 미디어월에서 물의 움직임을 보여줍니다. 로비는 전시와 카페로 이어집니다.</p>
+              <p id="experience-description">화석 전시 옆 벤치에 앉아 큰 화면의 물결을 보며 물소리를 듣는 공간입니다.</p>
               <div class="experience-actions">
-                <button type="button" class="line-action" id="experience-gallery" data-open="lobby" data-still><span>갤러리 보기</span><i aria-hidden="true">+</i></button>
-                <button type="button" class="line-action" id="experience-open" data-open="lobby"><span>영상 보기</span><i aria-hidden="true">↗</i></button>
+                <button type="button" class="line-action" id="experience-gallery" data-open="listening" data-still><span>갤러리 보기</span><i aria-hidden="true">+</i></button>
+                <button type="button" class="line-action" id="experience-open" data-open="listening"><span>영상 보기</span><i aria-hidden="true">↗</i></button>
               </div>
             </div>
           </div>
         </div>
         <div class="experience-controls">
-          <div class="experience-list" role="tablist" aria-label="전시 영상">
-            <button type="button" class="experience-tab active" id="exp-tab-0" role="tab" aria-selected="true" aria-controls="experience-panel" aria-label="01 로비">01</button>
-            <button type="button" class="experience-tab" id="exp-tab-1" role="tab" aria-selected="false" aria-controls="experience-panel" aria-label="02 쇼케이스">02</button>
-            <button type="button" class="experience-tab" id="exp-tab-2" role="tab" aria-selected="false" aria-controls="experience-panel" aria-label="03 조력발전 부품 체험관">03</button>
+          <div class="experience-list" role="tablist" aria-label="주요 전시 공간 선택">
+            <button type="button" class="experience-tab active" id="exp-tab-0" role="tab" aria-selected="true" aria-controls="experience-panel" aria-label="01 레나드 효과 청음실">01</button>
+            <button type="button" class="experience-tab" id="exp-tab-1" role="tab" aria-selected="false" aria-controls="experience-panel" aria-label="02 화석 쇼케이스">02</button>
+            <button type="button" class="experience-tab" id="exp-tab-2" role="tab" aria-selected="false" aria-controls="experience-panel" aria-label="03 2층 복도">03</button>
+            <button type="button" class="experience-tab" id="exp-tab-3" role="tab" aria-selected="false" aria-controls="experience-panel" aria-label="04 라운지">04</button>
+            <button type="button" class="experience-tab" id="exp-tab-4" role="tab" aria-selected="false" aria-controls="experience-panel" aria-label="05 시화호 전망">05</button>
           </div>
           <button type="button" class="media-pause" aria-label="전시 영상 일시정지">Ⅱ</button>
         </div>
