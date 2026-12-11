@@ -15,12 +15,15 @@ const spaces=[
   {key:'corridor',title:'2층 복도',tag:'2F / CORRIDOR',floor:'2f',desc:'계단에서 올라오면 복도를 지나 전시실로 이어집니다.'},
   {key:'tidal-energy',title:'조력에너지 전시',tag:'2F / TIDAL ENERGY',floor:'2f',desc:'발전 장치의 부품과 움직임을 살펴보는 전시 공간입니다.',hasVideo:false},
   {key:'lounge',title:'라운지',tag:'2F / LOUNGE',floor:'2f',desc:'물과 조명이 반사되는 벽 앞에서 쉬어 갈 수 있습니다.'},
-  {key:'shop',title:'기념품점',tag:'2F / SHOP',floor:'2f',desc:'전시를 본 뒤 들를 수 있는 기념품점입니다.',hasVideo:false},
+  {key:'shop',title:'기념품점',tag:'2F / SHOP',floor:'2f',desc:'전시를 본 뒤 들를 수 있는 기념품점입니다.'},
   {key:'lookout',title:'시화호 전망',tag:'SIHWA LAKE',floor:'view',desc:'큰 창 너머로 시화호와 조력발전 시설이 보입니다.',hasVideo:false},
   {key:'showcase',title:'쇼케이스',tag:'1F / SHOWCASE',floor:'1f',desc:'진열장에 놓인 전시물을 가까이에서 살펴보는 공간입니다.',hasImage:false}
 ];
 
-const asset=(key,extension)=>`assets/${key}.${extension}`;
+const refreshedVideos=new Set(['facade','showcase']);
+const revisedVideos=new Set(['lobby','exhibition-b','shop']);
+const asset=(key,extension)=>`assets/${key}.${extension}${revisedVideos.has(key)&&extension==='mp4'?'?v=20261117':refreshedVideos.has(key)&&(extension==='mp4'||key==='showcase'&&extension==='webp')?'?v=20261116':''}`;
+const videoPoster=space=>revisedVideos.has(space.key)?`assets/${space.key}-video-poster.webp?v=20261117`:space.key==='facade'?'assets/facade-video-poster.webp':asset(space.key,'webp');
 const numberLabel=value=>String(value).padStart(2,'0');
 const hasImage=space=>space.hasImage!==false;
 const hasVideo=space=>space.hasVideo!==false;
@@ -31,7 +34,7 @@ const spaceGrid=$('#space-grid');
 spaceGrid.innerHTML=spaces.map(space=>{
   const {key,title,tag,floor,desc}=space;
   const media=hasVideo(space)
-    ? `<video class="auto-video" data-src="${asset(key,'mp4')}" poster="${asset(key,'webp')}" muted loop playsinline preload="none" aria-label="${title} 영상"></video>`
+    ? `<video class="auto-video" data-src="${asset(key,'mp4')}" poster="${videoPoster(space)}" muted loop playsinline preload="none" aria-label="${title} 영상"></video>`
     : `<img src="${asset(key,'webp')}" alt="${title} 렌더링" loading="lazy">`;
   const actions=[
     hasImage(space)?`<button type="button" class="line-action" data-open="${key}" data-still><span>갤러리 보기</span><i aria-hidden="true">+</i></button>`:'',
@@ -145,7 +148,7 @@ function setExperience(index){
     button.tabIndex=i===index?0:-1;
   });
   experienceVideo.pause();
-  experienceVideo.poster=asset(space.key,'webp');
+  experienceVideo.poster=videoPoster(space);
   experienceVideo.src=asset(space.key,'mp4');
   experienceVideo.setAttribute('aria-label',space.title+' 영상');
   $('#experience-caption').textContent=space.tag;
@@ -278,7 +281,7 @@ function renderDialog(direction=0){
       dialogImage.alt=space.title+' 렌더링';
     }
   }else{
-    dialogVideo.poster=asset(space.key,'webp');
+    dialogVideo.poster=videoPoster(space);
     dialogVideo.src=asset(space.key,'mp4');
     dialogVideo.setAttribute('aria-label',space.title+' 영상');
     playDialogVideo();
@@ -604,7 +607,8 @@ const heroEntrance=new IntersectionObserver(entries=>{
   if(!entries.some(entry=>entry.isIntersecting))return;
   heroEntrance.disconnect();
   if(motionPaused)return;
-  $('.hero-media img').animate([{scale:1.075,opacity:.4},{scale:1,opacity:1}],{duration:1350,easing:'cubic-bezier(.2,.65,.18,1)'});
+  $('.hero-media video').animate([{scale:1.075,opacity:.4},{scale:1,opacity:1}],{duration:1350,easing:'cubic-bezier(.2,.65,.18,1)'});
   $('.hero-title').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:800,delay:180,fill:'backwards',easing:'ease-out'});
 },{threshold:.65});
 heroEntrance.observe(heroStage);
+

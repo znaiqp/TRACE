@@ -9,13 +9,13 @@ const mapRooms=[
   {id:'f1-components',floor:'1f',n:4,title:'조력발전 부품 체험관',description:'발전에 쓰이는 기어와 부품을 살펴보는 공간입니다.',zone:[348.046,130.314],plan:[310,75],media:'exhibition-b'},
   {id:'f1-core',floor:'1f',n:5,title:'계단 및 엘리베이터',description:'로비 옆에서 계단이나 엘리베이터로 2층에 갈 수 있습니다.',zone:[131.386,97.3956],plan:[61,175]},
   {id:'f1-cafe',floor:'1f',n:6,title:'카페·휴게 공간',description:'로비에서 짧은 날개로 들어가면 유리창이 있는 카페와 휴게 공간이 나옵니다.',zone:[85.2306,135.33],plan:[77,232]},
-  {id:'f2-arrival',floor:'2f',n:1,title:'2층 진입부',description:'계단과 엘리베이터에서 나오면 복도를 따라 전시실로 갈 수 있습니다.',zone:[124.327,93.9474],plan:[61,178],media:'corridor'},
-  {id:'f2-media',floor:'2f',n:2,title:'물결 미디어 갤러리',description:'긴 날개 중앙에서 물의 움직임을 영상으로 볼 수 있습니다.',zone:[295.917,151.632],plan:[218,130]},
+  {id:'f2-arrival',floor:'2f',n:1,title:'2층 진입부',description:'계단과 엘리베이터에서 나오면 복도를 따라 전시실로 갈 수 있습니다.',zone:[124.327,93.9474],plan:[61,178]},
+  {id:'f2-media',floor:'2f',n:2,title:'물결 미디어 갤러리',description:'긴 날개 중앙에서 물의 움직임을 영상으로 볼 수 있습니다.',zone:[295.917,151.632],plan:[218,130],media:'corridor'},
   {id:'f2-energy',floor:'2f',n:3,title:'조력에너지 전시',description:'긴 외벽을 따라 조력발전 장치와 부품을 전시합니다.',zone:[380.083,150.064],plan:[309,80],media:'tidal-energy'},
   {id:'f2-shop',floor:'2f',n:4,title:'기념품점',description:'관람을 마치고 계단 쪽으로 돌아올 때 들를 수 있습니다.',zone:[219.896,79.5255],plan:[109,82],media:'shop'},
   {id:'f2-lounge',floor:'2f',n:5,title:'라운지',description:'물과 조명이 반사되는 벽 앞에서 쉴 수 있습니다.',zone:[85.2306,134.076],plan:[80,232],media:'lounge'}
 ];
-const galleryLocations={lobby:'f1-lobby','exhibition-a':'f1-principle','exhibition-b':'f1-components',showcase:'f1-principle',listening:'f1-listening',corridor:'f2-arrival','tidal-energy':'f2-energy',shop:'f2-shop',lounge:'f2-lounge'};
+const galleryLocations={lobby:'f1-lobby','exhibition-a':'f1-principle','exhibition-b':'f1-components',showcase:'f1-principle',listening:'f1-listening',corridor:'f2-media','tidal-energy':'f2-energy',shop:'f2-shop',lounge:'f2-lounge'};
 const mapRoot=$('#space-location');
 const previews=new Map(['1f','2f'].map(floor=>[floor,$(`#map-preview-${floor}`)]));
 const planSizes={'1f':[383,275],'2f':[379,282]};
@@ -57,7 +57,7 @@ function showRoomPreview(room,preferPlan=false){
   hideRoomPreview();
   const preview=previews.get(room.floor),marker=$(`.location-pin[data-room="${room.id}"]`,mapRoot);
   const img=$('img',preview),pin=$('.map-preview-pin',preview),isPlan=preferPlan||!room.media;
-  const src=isPlan?roomPlan(room):asset(room.media,'webp');
+  const src=isPlan?roomPlan(room):room.media==='shop'?videoPoster({key:'shop'}):asset(room.media,'webp');
   preview.classList.toggle('plan-preview',isPlan);
   preview.classList.toggle('arrival-preview',preferPlan);
   preview.classList.toggle('preview-below',marker.getBoundingClientRect().top<260);

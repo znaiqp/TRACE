@@ -6,14 +6,16 @@
   <meta name="theme-color" content="#061011">
   <meta name="description" content="TRACE는 시화호의 조력발전과 물의 움직임을 다루는 졸업설계 프로젝트입니다.">
   <title>TRACE — 시화 조력뮤지엄</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261117-logo">
   <link rel="preload" href="assets/Pretendard.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="project.css">
-  <link rel="stylesheet" href="spatial.css">
+  <link rel="stylesheet" href="project.css?v=surface-ripples">
+  <link rel="stylesheet" href="spatial.css?v=20261117">
   <script src="app.js" defer></script>
-  <script src="spatial.js" defer></script>
+  <script src="session-reset.js?v=20261117" defer></script>
+  <script src="spatial.js?v=20261117-shop" defer></script>
   <script type="module" src="cv-slosh.js"></script>
   <script type="module" src="opening.js"></script>
+  <script type="module" src="surface-ripples.js"></script>
 </head>
 <body class="opening-active">
   <a href="#opening" class="skip-link">본문 바로가기</a>
@@ -53,22 +55,20 @@
   </svg>
   <main>
     <section class="opening" id="opening" aria-label="TRACE 오프닝">
-      <video class="opening-render auto-video" muted loop playsinline preload="none" poster="assets/facade.webp" data-src="assets/facade.mp4" aria-hidden="true"></video>
-      <img class="opening-logo" src="assets/trace-logo.svg" alt="TRACE" width="267" height="86">
+      <video class="opening-render auto-video" muted loop playsinline preload="none" poster="assets/hero-facade-poster.webp" data-src="assets/hero-facade.mp4?v=20261117" aria-hidden="true"></video>
       <div class="opening-content">
-        <p class="opening-title" lang="en">TRACE</p>
-        <p class="opening-subtitle">시화 조력뮤지엄</p>
+        <img class="opening-logo" src="assets/trace-logo.svg" alt="TRACE" width="267" height="86">
         <a class="opening-enter" href="#home"><span>프로젝트 보기</span><span aria-hidden="true">↓</span></a>
       </div>
     </section>
     <section class="hero" id="home" tabindex="-1" aria-labelledby="hero-title">
       <div class="hero-stage">
         <div class="hero-media" aria-hidden="true">
-          <img src="assets/facade.webp" width="2048" height="1474" alt="" draggable="false" fetchpriority="high">
+          <video class="auto-video hero-video" data-src="assets/hero-facade.mp4?v=20261117" poster="assets/hero-facade-poster.webp" muted loop playsinline preload="metadata" aria-label="TRACE 건물 파사드 모션 영상"></video>
         </div>
         <button type="button" class="hero-gallery" data-open="facade" data-still data-pointer-label="VIEW GALLERY" aria-label="TRACE 이미지 갤러리 열기"></button>
         <div class="hero-title">
-          <h1 id="hero-title">TRACE</h1>
+          <h1 id="hero-title"><img class="hero-logo" src="assets/trace-logo.svg" alt="TRACE" width="267" height="86"></h1>
         </div>
         <div class="hero-bottom">
           <button type="button" class="line-action" data-open="facade" data-still><span>갤러리 보기</span><i aria-hidden="true">+</i></button>
@@ -96,7 +96,7 @@
           <p class="lead-copy reveal">1층 입구는 두 날개가 만나는 지점에 있습니다. 로비는 전시·카페로, 계단과 엘리베이터는 2층으로 이어집니다.</p>
           <p class="lead-copy reveal">2층에는 물결 미디어 갤러리와 조력에너지 전시가 있습니다. 관람 후 라운지와 기념품점으로 이어집니다.</p>
           <figure class="film-figure reveal">
-            <div class="film-frame"><video class="auto-video" muted loop playsinline preload="none" poster="assets/facade.webp" data-src="assets/facade.mp4" aria-label="TRACE 건물 외관 영상"></video><button class="film-open" type="button" data-open="facade" data-pointer-label="PLAY REEL" aria-label="건물 외관 영상 열기"></button></div>
+            <div class="film-frame"><video class="auto-video" muted loop playsinline preload="none" poster="assets/facade-video-poster.webp" data-src="assets/facade.mp4?v=20261116" aria-label="TRACE 건물 외관 영상"></video><button class="film-open" type="button" data-open="facade" data-pointer-label="PLAY REEL" aria-label="건물 외관 영상 열기"></button></div>
             <figcaption><span>EXTERIOR FILM</span><button class="line-action" type="button" data-open="facade"><span>영상 보기</span><i aria-hidden="true">↗</i></button></figcaption>
           </figure>
         </div>
@@ -164,7 +164,7 @@
       <div class="experience-stage">
         <div class="experience-grid" id="experience-panel" role="tabpanel" aria-labelledby="exp-tab-0">
           <div class="experience-media">
-            <video id="experience-video" class="auto-video" muted loop playsinline preload="none" data-src="assets/lobby.mp4" poster="assets/lobby.webp" aria-label="로비 공간 영상"></video>
+            <video id="experience-video" class="auto-video" muted loop playsinline preload="none" data-src="assets/lobby.mp4?v=20261117" poster="assets/lobby-video-poster.webp?v=20261117" aria-label="로비 공간 영상"></video>
           </div>
           <div class="experience-top"><h2 id="experience-heading">주요 전시 공간</h2></div>
           <div class="experience-caption">
@@ -261,10 +261,9 @@
     <section class="video-gallery section-pad" id="video-gallery" aria-labelledby="video-gallery-title">
       <div class="section-shell">
         <h2 class="section-title reveal" id="video-gallery-title" lang="en">VIDEO</h2>
-        <video class="gallery-video" controls playsinline preload="none" src="assets/facade.mp4" poster="assets/facade.webp" aria-label="TRACE 건물 외관 렌더링 영상"></video>
+        <video class="gallery-video" controls playsinline preload="none" src="assets/project-film.mp4?v=20261117" poster="assets/project-film-poster.webp?v=20261117" aria-label="TRACE 졸업연구 프로젝트 영상"></video>
         <div class="archive-more">
-          <h3 lang="en">Want to see more?</h3>
-          <div class="archive-scroll-cue" aria-hidden="true"><svg width="24" height="38" viewBox="0 0 24 38" fill="none"><rect x="3" y="1" width="18" height="29" rx="9" stroke="currentColor"/><path class="scroll-wheel" d="M12 8V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 33L12 37L16 33" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>이 디자이너의 다른 작품이 궁금하다면?</h3>
           <a class="cv-slosh" href="https://znaiqp.github.io/jina-portfolio/" lang="en" aria-label="VIEW CV"><span class="cv-label">VIEW CV ↗</span></a>
         </div>
       </div>
@@ -298,5 +297,6 @@
   </dialog>
   <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false" aria-label="전체 움직임 일시정지"><span>Ⅱ</span></button>
   <div class="media-pointer page-pointer" aria-hidden="true"><span></span></div>
+  <canvas class="surface-ripples" width="1" height="1" aria-hidden="true"></canvas>
 </body>
 </html>

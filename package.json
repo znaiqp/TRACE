@@ -8,6 +8,6 @@
   },
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "build": "node --check dist/app.js && node --check dist/spatial.js && node --check dist/opening.js && node --check dist/cv-slosh.js"
+    "build": "node --check dist/app.js && node --check dist/spatial.js && node --check dist/opening.js && node --check dist/cv-slosh.js && node --check dist/surface-ripples.js"
   }
 }

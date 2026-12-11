@@ -68,7 +68,7 @@
 }
 .location-pin:focus-visible { outline-offset: 0; border-radius: 50%; }
 .map-preview {
-  --preview-width: clamp(144px, 20vw, 246px);
+  --preview-width: min(clamp(216px, 30vw, 369px), 100%);
   position: absolute;
   z-index: 7;
   width: var(--preview-width);
@@ -149,9 +149,9 @@
 .upper-floor-active #map-floor-2f .zoning-stage { transform: translateY(-24px); }
 .stair-link-arrow { left: 26.1725%; top: 35.2883%; }
 .map-preview.plan-preview .map-preview-media { aspect-ratio: var(--plan-ratio, 383 / 275); background: #fff; }
-.map-preview.arrival-preview { --preview-width: clamp(220px, 28vw, 340px); }
+.map-preview.arrival-preview { --preview-width: min(clamp(330px, 42vw, 510px), 100%); }
 .stairs-guidance:empty { display: none; }
-.plan-tooltip { position: fixed; z-index: 35; width: min(340px, calc(100vw - 28px)); color: var(--text); background: #0d1414; pointer-events: none; box-shadow: 0 10px 34px #0008; animation: map-preview-in .24s ease both; }
+.plan-tooltip { position: fixed; z-index: 35; width: min(510px, calc(100vw - 28px)); color: var(--text); background: #0d1414; pointer-events: none; box-shadow: 0 10px 34px #0008; animation: map-preview-in .24s ease both; }
 .media-dialog .plan-tooltip { z-index: 6; }
 .plan-tooltip-image { position: relative; background: #fff; aspect-ratio: var(--plan-ratio, 383 / 275); }
 .plan-tooltip-image img { width: 100%; height: 100%; object-fit: contain; }
