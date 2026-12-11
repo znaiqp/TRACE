@@ -43,7 +43,7 @@ spaceGrid.innerHTML=spaces.map(space=>{
   return `<article class="space-card" data-floor="${floor}" data-space="${key}">
     <div class="space-media">
       ${media}
-      <button type="button" class="media-hit" data-open="${key}" ${hasImage(space)?'data-still':''} data-pointer-label="${hasImage(space)?'VIEW GALLERY':'PLAY REEL'}" aria-label="${title} ${hasImage(space)?'이미지 보기':'영상 보기'}" aria-describedby="archive-copy-${key}"></button>
+      <button type="button" class="media-hit" data-open="${key}" ${hasImage(space)?'data-still':'data-pointer-label="PLAY REEL"'} aria-label="${title} ${hasImage(space)?'이미지 보기':'영상 보기'}" aria-describedby="archive-copy-${key}"></button>
     </div>
     <div class="space-caption">
       <span class="eyebrow">${tag}</span>
